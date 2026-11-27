@@ -1,31 +1,28 @@
 import { usePreviaCascata } from "../../components/ui/usePreviaCascata";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Calculator, Save, Upload, Plus, Database, TrendingUp, Loader2, Scale } from "lucide-react";
 import { Conferencia } from "../../components/ui/Conferencia";
 import { CardFormula } from "../../components/ui/CardFormula";
 import { PeriodoClicavel } from "../../components/ui/PeriodoClicavel";
 import { MESES_ABREV, trimestreDoPMPVNaUrl } from "../../utils/periodos";
-import { useProvaRealDoMes } from "../../components/ui/useProvaRealDoMes";
 import { linhaDoMes } from "../../utils/linhaDoMes";
-import { rolarAteCardSeEscondido } from "../../utils/rolagem";
 import { ProvaRealPMPV } from "./ProvaRealPMPV";
 import { Alert } from "../../components/ui/Alert";
 import { ConfirmarGravacao } from "../../components/ui/ConfirmarGravacao";
 import { AFETADOS_DA_TELA, precisaJanela } from "../../utils/confirmarGravacao";
 import { avisarEnviando, avisarSucesso, concluirAviso } from "../../components/ui/avisos";
 import { faixaDosMeses } from "../../utils/rotulos";
-import { calcularPMPV, getHistoricoPMPV, getMargemRegulatoria, getProvaRealPMPV, getSessaoDoTrimestrePMPV, salvarMargemRegulatoria, getPVTrimestre, getTrimestresFiscais, importarMemoriaPMPV, salvarPMPV } from "../../api";
+import { calcularPMPV, getSessaoDoTrimestrePMPV, salvarMargemRegulatoria, getTrimestresFiscais, importarMemoriaPMPV, salvarPMPV } from "../../api";
 import { textoPVAutomatico } from "../../utils/prAutomatico";
 import { mensagemDeErro } from "../../api/client";
 import { esquecer, guardar, lembrar } from "../../utils/lembrar";
 import { brl, brlEntrada, dataHora, num, parseBRL } from "../../utils/format";
-import type { PMPVHistoricoLinha, PMPVMargem, PMPVResultado } from "../../types";
+import type { PMPVResultado } from "../../types";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { LinhasEsqueleto } from "../../components/ui/EsqueletoTabela";
 import { Paginacao } from "../../components/ui/Paginacao";
-import { usePaginacao } from "../../utils/paginacao";
 import { Button } from "../../components/ui/Button";
 import { ABAS, CHAVE_RASCUNHO, MESES_NOME, dadosDoCalculo, dadosPorMesDaSessao, diasDoMes, formulaAplicada, linhaVazia, linhasDaSessao, linhasPadrao, novoId,
   paraTexto, partesDoAviso, periodosDe, reservarIdsAte, trimestreDoMesAtual, trimestresDaPlanilha,
@@ -35,9 +32,9 @@ import { Painel } from "./Painel";
 import { Seletor } from "./Seletor";
 import { TabelaMes } from "./TabelaMes";
 import { OrigemDosDados } from "./OrigemDosDados";
-
-/** Busca da prova real de uma sessão: a chave é o id da sessão (em texto). Função estável do módulo. */
-const buscarProvaDaSessao = (id: string) => getProvaRealPMPV(Number(id));
+import { usePRDoTrimestre } from "./usePRDoTrimestre";
+import { useMargemDoAno } from "./useMargemDoAno";
+import { useHistoricoPMPV } from "./useHistoricoPMPV";
 
 // ─── Página ─────────────────────────────────────────────────────────────────
 
@@ -46,11 +43,14 @@ export default function PMPVPage() {
   const [trimestre, setTrimestre] = useState("");
   const [falhouTrimestres, setFalhouTrimestres] = useState(false); // após erro, troca o esqueleto por um aviso
   const [ano, setAno] = useState(new Date().getFullYear());
-  const [carregadoPara, setCarregadoPara] = useState<string | null>(null);   // "Ago - Out/2026" quando o PR dele já foi buscado
-  /** PR salvo no banco (tela PR) para o trimestre/ano escolhidos; null = ainda não há. Não é editável. */
-  const [prSalvo, setPrSalvo] = useState<number | null>(null);
-  const buscaPR = useRef(0);
-  const prBase = useRef<{ valor: number | null } | null>(null); // PR de quando o rascunho foi guardado (só até a 1ª carga do PR)
+  const [resultado, setResultado] = useState<PMPVResultado | null>(null);
+  const [sucesso, setSucesso] = useState<string | null>(null);
+  /** Qualquer mudança nos dados invalida o resultado — evita salvar números velhos. */
+  const invalidar = useCallback(() => {
+    setResultado(null);
+    setSucesso(null);
+  }, []);
+  const { carregadoPara, prSalvo, prBase, origemCG } = usePRDoTrimestre(trimestre, ano, invalidar);
   const rascunhoLido = useRef(false); // antes de ler o rascunho, não se guarda nada (senão o padrão vazio o sobrescreve)
   const [linhas, setLinhas] = useState<Record<Aba, LinhaEdit[]>>(() => ({
     "Mês 1": linhasPadrao(), "Mês 2": linhasPadrao(), "Mês 3": linhasPadrao(),
@@ -74,50 +74,17 @@ export default function PMPVPage() {
     setOrigemDados({ tipo: "rascunho" });
     invalidar();
   };
-  // Margem regulatória do ano escolhido: a última resposta, marcada com o ano a que pertence.
-  const [respMargem, setRespMargem] = useState<{ ano: number; dados?: PMPVMargem; erro?: string } | null>(null);
-  const [editandoMargem, setEditandoMargem] = useState(false);
-  const [margemTexto, setMargemTexto] = useState("");
-  const [salvandoMargem, setSalvandoMargem] = useState(false);
-  const [erroMargem, setErroMargem] = useState<string | null>(null);
-  const [resultado, setResultado] = useState<PMPVResultado | null>(null);
+  const {
+    margemDaVez, buscandoMargem, margem, valorMargem, setRespMargem,
+    editandoMargem, setEditandoMargem, margemTexto, setMargemTexto,
+    salvandoMargem, setSalvandoMargem, erroMargem, setErroMargem,
+  } = useMargemDoAno(ano);
   const [ocupado, setOcupado] = useState<null | "calcular" | "salvar" | "importar">(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [sucesso, setSucesso] = useState<string | null>(null);
-  const [historico, setHistorico] = useState<PMPVHistoricoLinha[]>([]);
-  const [historicoCarregado, setHistoricoCarregado] = useState(false); // até a 1ª resposta, a tabela mostra o esqueleto
-  // Sessão aberta na prova real (histórico clicável). Vem de ?sessao=ID, senão a mais recente;
-  // ao salvar uma sessão nova, a prova real abre nela.
-  const [params, setParams] = useSearchParams();
-  const [paramsIniciais] = useState(params); // o link do Painel só vale ao abrir a tela
-  const [escolhida, setEscolhida] = useState<number | null>(() => Number(params.get("sessao")) || null);
-  const pag = usePaginacao(historico, { focoIndice: historico.findIndex((h) => h.id === escolhida) });
+  const { historico, historicoCarregado, escolhida, setEscolhida, pag, carregarHistorico, prova, provaRef, abrirSessao, paramsIniciais } =
+    useHistoricoPMPV(setErro);
   const arquivoRef = useRef<HTMLInputElement>(null);
-
-  const carregarHistorico = useCallback(() => {
-    getHistoricoPMPV().then((h) => {
-      setHistorico(h);
-      // Sem sessão na URL: abre na mais recente (o histórico vem da mais nova para a mais antiga).
-      setEscolhida((atual) => atual ?? h[0]?.id ?? null);
-    }).catch((e) => setErro(mensagemDeErro(e, "Não foi possível carregar o histórico do PMPV."))).finally(() => setHistoricoCarregado(true));
-  }, []);
-
-  useEffect(carregarHistorico, [carregarHistorico]);
-
-  // Mantém ?sessao=ID no endereço: recarregar ou compartilhar o link abre a mesma prova real.
-  useEffect(() => {
-    if (escolhida === null || params.get("sessao") === String(escolhida)) return;
-    setParams((p) => { p.set("sessao", String(escolhida)); return p; }, { replace: true });
-  }, [escolhida, params, setParams]);
-
-  // Uma busca só da prova real para o 4º destaque, a fórmula preenchida e o card da prova real.
-  const prova = useProvaRealDoMes(escolhida === null ? null : String(escolhida), buscarProvaDaSessao, escolhida === null ? undefined : `a sessão nº ${escolhida}`);
-  const provaRef = useRef<HTMLElement>(null);
-  const abrirSessao = (id: number) => {
-    setEscolhida(id);
-    rolarAteCardSeEscondido(provaRef.current);
-  };
 
   // Ao abrir a tela: 1º devolve o rascunho guardado no navegador (se houver); 2º carrega os
   // trimestres. O trimestre guardado só é aplicado depois da lista chegar, para não valer um
@@ -176,65 +143,7 @@ export default function PMPVPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir a tela (paramsIniciais não muda)
   }, []);
 
-  // Busca a margem do ano quando ele muda. Só vale a resposta do ano atual (anti-corrida).
-  useEffect(() => {
-    if (!(ano >= 2000 && ano <= 2100)) return;
-    let vigente = true;
-    getMargemRegulatoria(ano)
-      .then((dados) => { if (vigente) setRespMargem({ ano, dados }); })
-      .catch((e) => { if (vigente) setRespMargem({ ano, erro: mensagemDeErro(e, `Não foi possível buscar a MB (margem de distribuição) de ${ano}.`) }); });
-    return () => { vigente = false; };
-  }, [ano]);
-  const margemDaVez = respMargem?.ano === ano ? respMargem : null;
-  const buscandoMargem = ano >= 2000 && ano <= 2100 && !margemDaVez;
-  const margem = margemDaVez?.dados ?? null;          // null: carregando, erro ou ano inválido
-  const valorMargem = margem?.margem ?? null;         // null: ausente
-
-  const origemCG: "carregando" | "salvo" | "ausente" =
-    carregadoPara !== `${trimestre}/${ano}` ? "carregando" : prSalvo !== null ? "salvo" : "ausente";
   const formatarPR = (v: number) => v.toFixed(4).replace(".", ",");
-
-  // A Conta Gráfica do PMPV é o PR do mesmo trimestre (PV = PMPV + PR), sempre o salvo no banco
-  // pela tela PR — não se digita. Busca de novo quando o trimestre/ano mudam e sempre que a janela
-  // volta ao foco (ex.: o PR foi salvo em outra aba).
-  const atualizarPR = useCallback((troca: boolean) => {
-    if (!trimestre || !(ano >= 2000 && ano <= 2100)) return;
-    const busca = ++buscaPR.current;
-    const chave = `${trimestre}/${ano}`;
-    getPVTrimestre(trimestre, ano)
-      .then((d) => {
-        if (busca !== buscaPR.current) return; // o usuário já trocou de trimestre
-        const pr = Number(d.pr) || null;
-        // Na 1ª carga depois de restaurar o rascunho, o "antes" é o PR de quando ele foi guardado
-        // (a tela começa com prSalvo null, o que apagaria o resultado restaurado à toa).
-        const base = prBase.current;
-        prBase.current = null;
-        setPrSalvo((atual) => {
-          if ((base ? base.valor : atual) !== pr) {   // o PR mudou: o resultado calculado ficou velho
-            setResultado(null);
-            setSucesso(null);
-          }
-          return pr;
-        });
-        if (troca) setCarregadoPara(chave);
-      })
-      .catch(() => {
-        if (busca !== buscaPR.current || !troca) return;
-        setPrSalvo(null);
-        setCarregadoPara(chave);
-      });
-  }, [trimestre, ano]);
-
-  useEffect(() => {
-    atualizarPR(true);
-    const aoVoltar = () => { if (document.visibilityState === "visible") atualizarPR(false); };
-    window.addEventListener("focus", aoVoltar);
-    document.addEventListener("visibilitychange", aoVoltar);
-    return () => {
-      window.removeEventListener("focus", aoVoltar);
-      document.removeEventListener("visibilitychange", aoVoltar);
-    };
-  }, [atualizarPR]);
 
   // Guarda o rascunho 0,4 s depois da última mudança (debounce: espera a pessoa parar de digitar).
   // Só guarda com o PR do trimestre já carregado, para o `prAoGuardar` ser verdadeiro.
@@ -271,7 +180,7 @@ export default function PMPVPage() {
         if (busca !== buscaDados.current) return;
         setOrigemDados({ tipo: "erro", mensagem: mensagemDeErro(e, "Não foi possível buscar o que já foi salvo para este trimestre.") });
       });
-  }, []);
+  }, [setEscolhida]);
 
   // Trocou de trimestre/ano: guarda as edições não salvas do anterior e mostra as do novo
   // (edições não salvas, se houver; senão, o que está no banco). Espera 0,3 s para o ano digitado.
@@ -303,17 +212,11 @@ export default function PMPVPage() {
     setOrigemDados({ tipo: "carregando" });
     const t = setTimeout(() => carregarDoBanco(chavePeriodos), 300);
     return () => clearTimeout(t);
-  }, [chavePeriodos, trimestre, ano, carregarDoBanco]);
+  }, [chavePeriodos, trimestre, ano, carregarDoBanco, setEscolhida]);
   // Sem PR salvo ainda, o PMPV usa 0; o PV do trimestre é atualizado sozinho quando o PR for salvo.
   const cgValida = origemCG !== "carregando";
   const cg = prSalvo ?? 0;
   const anoValido = ano >= 2000 && ano <= 2100;
-
-  /** Qualquer mudança nos dados invalida o resultado — evita salvar números velhos. */
-  const invalidar = () => {
-    setResultado(null);
-    setSucesso(null);
-  };
 
   const limparMensagens = () => {
     setErro(null);
