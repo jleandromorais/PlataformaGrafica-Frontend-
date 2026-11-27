@@ -15,9 +15,9 @@ import { PageHeader } from "../../components/layout/PageHeader";
 import { rotuloCurtoDoTrimestre, rotuloDoPeriodo } from "../../utils/rotulos";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { LinhasEsqueleto } from "../../components/ui/EsqueletoTabela";
+import { MESES_ABREV } from "../../utils/periodos";
 
 const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 // PR segue o trimestre do PMPV (Nov–Jan …), não o civil. O ano é o do último
 // mês (Nov/25–Jan/26 = "Nov - Jan/2026"), como o módulo PR sempre gravou.
 const TRIMESTRES = [
@@ -34,7 +34,7 @@ function mesesDoPR(tri: number, ano: number): string[] {
   const { inicio } = TRIMESTRES[tri];
   return [0, 1, 2].map((i) => {
     const idx = (inicio + i) % 12;
-    return `${MESES[idx]}/${idx >= 10 && inicio === 10 ? ano - 1 : ano}`;
+    return `${MESES_ABREV[idx]}/${idx >= 10 && inicio === 10 ? ano - 1 : ano}`;
   });
 }
 

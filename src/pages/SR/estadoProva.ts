@@ -1,6 +1,7 @@
 /** Funções puras da prova real do SR: em que situação está o trimestre, o que as fontes dizem
  * hoje e o que fazer. Só classificam e escrevem o que o backend devolveu: nada aqui calcula o SR. */
 import type { ProvaRealLinhaSR, ProvaRealSR } from "../../types";
+import { MESES_ABREV } from "../../utils/periodos";
 
 export type EstadoProvaSR = "nao_gravado" | "confere" | "diverge";
 
@@ -56,12 +57,11 @@ export function rotuloDoTrimestre(chave: string): string {
   return chave.replace("_", " a ");
 }
 
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
 /** "Jan/2026_Mar/2026" → { ano: 2026, tri: 0 } (trimestre civil que o formulário entende); outra coisa → null. */
 export function trimestreDoFormulario(chave: string): { ano: number; tri: number } | null {
   const [m, a] = chave.split("_")[0].split("/");
-  const idx = MESES.indexOf(m);
+  const idx = MESES_ABREV.indexOf(m);
   const ano = Number(a);
   if (idx < 0 || idx % 3 !== 0 || !Number.isInteger(ano)) return null;
   return { ano, tri: idx / 3 };

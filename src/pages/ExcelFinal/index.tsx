@@ -7,25 +7,25 @@ import { mensagemDeErro } from "../../api/client";
 import { salvarArquivo } from "../../utils/download";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Button } from "../../components/ui/Button";
+import { MESES_ABREV } from "../../utils/periodos";
 
 const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
 
 type Cobertura = { anos: string[]; periodos: string[]; total: number };
 
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
 /** Mês deslocado: ("Jun/2026", 2) → "Ago/2026". */
 function desloca(p: string, n: number): string {
   const [m, a] = p.split("/");
-  const t = Number(a) * 12 + MESES.indexOf(m) + n;
-  return `${MESES[t % 12]}/${Math.floor(t / 12)}`;
+  const t = Number(a) * 12 + MESES_ABREV.indexOf(m) + n;
+  return `${MESES_ABREV[t % 12]}/${Math.floor(t / 12)}`;
 }
 
-const ordem = (p: string) => Number(p.split("/")[1]) * 12 + MESES.indexOf(p.split("/")[0]);
+const ordem = (p: string) => Number(p.split("/")[1]) * 12 + MESES_ABREV.indexOf(p.split("/")[0]);
 
 /** Ciclos com dados: trimestre civil apurado (último mês) → trimestre do PR (Jun/26 → Ago–Out/26). */
 function ciclos(periodos: string[]): { ultimo: string; apurado: string; pr: string }[] {
-  const fins = new Set(periodos.map((p) => desloca(p, 2 - (MESES.indexOf(p.split("/")[0]) % 3))));
+  const fins = new Set(periodos.map((p) => desloca(p, 2 - (MESES_ABREV.indexOf(p.split("/")[0]) % 3))));
   return [...fins]
     .sort((a, b) => ordem(b) - ordem(a))
     .map((fim) => ({ ultimo: fim, apurado: `${desloca(fim, -2)} a ${fim}`, pr: `${desloca(fim, 2)} a ${desloca(fim, 4)}` }));

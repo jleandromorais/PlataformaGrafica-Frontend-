@@ -5,6 +5,7 @@
  *
  * Nunca adivinha calado: o que não tem certeza vai em `avisos`.
  */
+import { MESES_ABREV } from "./periodos";
 
 export type Etapa = "auditoria" | "cgf" | "ret" | "conciliacao";
 export type Categoria = "receita" | "despesa";
@@ -16,7 +17,6 @@ export const NOMES_ETAPA: Record<Etapa, string> = {
   conciliacao: "RP — Conciliação (penalidades)",
 };
 
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const NOMES: Record<string, number> = {
   jan: 0, janeiro: 0, fev: 1, fevereiro: 1, mar: 2, marco: 2, abr: 3, abril: 3, mai: 4, maio: 4,
   jun: 5, junho: 5, jul: 6, julho: 6, ago: 7, agosto: 7, set: 8, setembro: 8, out: 9, outubro: 9,
@@ -138,7 +138,7 @@ export function classificar(caminho: string, anoPadrao: number): ArquivoClassifi
       avisos.push(`“${pastas[idx]}” não tem o ano no nome; considerei ${anoPadrao}.`);
     }
   }
-  const periodo = achado ? `${MESES[achado.mes]}/${achado.ano}` : null;
+  const periodo = achado ? `${MESES_ABREV[achado.mes]}/${achado.ano}` : null;
   if (!periodo) avisos.push("Não achei o mês no nome da pasta.");
   // Mês da pasta-mãe diferente do mês do arquivo: provável arquivo fora do lugar.
   if (achado && idx > 0) {

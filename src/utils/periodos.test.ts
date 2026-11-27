@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chavesDoPV, deslocaPeriodo, lerPeriodo, mesesDoPRDoCivil, mesesDoSR, mesesDoTrimestre } from "./periodos";
+import { chavesDoPV, deslocaPeriodo, inicioDoTrimestreCivil, lerPeriodo, mesesDoPRDoCivil, mesesDoSR, mesesDoTrimestre } from "./periodos";
 import { linkDoCiclo } from "./periodoNaUrl";
 
 describe("mesesDoSR e chavesDoPV", () => {
@@ -63,5 +63,18 @@ describe("linkDoCiclo", () => {
 
   it("sem período (RET) só leva a volta ao Painel", () => {
     expect(linkDoCiclo("/ret", "Abr/2026")).toBe("/ret?de=ciclo&ciclo=Abr%2F2026");
+  });
+});
+
+describe("inicioDoTrimestreCivil", () => {
+  it("leva qualquer mês ao 1º mês do trimestre civil", () => {
+    expect(inicioDoTrimestreCivil("Ago/2026")).toBe("Jul/2026");
+    expect(inicioDoTrimestreCivil("Jul/2026")).toBe("Jul/2026");
+    expect(inicioDoTrimestreCivil("Mar/2026")).toBe("Jan/2026");
+    expect(inicioDoTrimestreCivil("Dez/2026")).toBe("Out/2026");
+  });
+
+  it("mês desconhecido cai em Jan, como as telas de Prova Real faziam", () => {
+    expect(inicioDoTrimestreCivil("Xyz/2026")).toBe("Jan/2026");
   });
 });

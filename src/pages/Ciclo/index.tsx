@@ -16,7 +16,7 @@ import { mensagemDeErro } from "../../api/client";
 import { brl, num } from "../../utils/format";
 import { salvarArquivo } from "../../utils/download";
 import { NOMES_ETAPA, mapaDoTrimestre, type Etapa, type Situacao } from "../../utils/pastaCiclo";
-import { linkDoPMPV, mesesDoPRDoCivil } from "../../utils/periodos";
+import { linkDoPMPV, MESES_ABREV, mesesDoPRDoCivil } from "../../utils/periodos";
 import { chaveDoPR, chaveDoPV } from "../../utils/cartoesPRePV";
 import { secaoPedidaNaUrl } from "../../utils/gravarNoPainel";
 import { ProcessarTrimestre, type Retomada } from "./Processar";
@@ -70,7 +70,6 @@ const SUBTITULO: Partial<Record<ChavePasso, string>> = {
   pmpv: "Preço médio", auditoria: "Notas de compra", cgf: "Gás faturado", ret: "Transporte", rp: "Penalidades",
   scg: "Saldo do mês", sr: "Saldo remanescente", pr: "Recuperação", pv: "Preço de venda",
 };
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const TRIMESTRES = ["Jan a Mar", "Abr a Jun", "Jul a Set", "Out a Dez"];
 
 /** Por que a pasta não abriu, em janela: o que fazer vira o botão principal. */
@@ -262,7 +261,7 @@ export default function CicloPage() {
   const sugerido = trimestreSugerido(hoje); // o último trimestre terminado (em janeiro, Out–Dez do ano anterior)
   const [ano, setAno] = useState(inicio?.ano ?? sugerido.ano);
   const [tri, setTri] = useState(inicio ? inicio.mes / 3 : sugerido.tri);
-  const meses = useMemo(() => [0, 1, 2].map((i) => `${MESES[tri * 3 + i]}/${ano}`), [ano, tri]);
+  const meses = useMemo(() => [0, 1, 2].map((i) => `${MESES_ABREV[tri * 3 + i]}/${ano}`), [ano, tri]);
   const mesesPR = useMemo(() => mesesDoPRDoCivil(meses[2]), [meses]);
   useManterPeriodoNaUrl("trimestre", meses[0]);
 

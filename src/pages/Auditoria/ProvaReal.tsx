@@ -15,6 +15,7 @@ import { brl, dataHora, num } from "../../utils/format";
 import { contabil, participacao, textoParticipacao } from "./formatoProva";
 import type { EstadoProvaReal } from "./useProvaReal";
 import { Button } from "../../components/ui/Button";
+import { inicioDoTrimestreCivil } from "../../utils/periodos";
 
 export function ProvaReal({ periodo, estado, cardRef, aoMudar, className = "" }: {
   periodo: string | null;
@@ -155,7 +156,7 @@ export function ProvaReal({ periodo, estado, cardRef, aoMudar, className = "" }:
 
       {periodo && (
         <Card.Footer className="mt-auto pt-4">
-          <Link to={`/ciclo?trimestre=${trimestreDe(periodo)}`}
+          <Link to={`/ciclo?trimestre=${encodeURIComponent(inicioDoTrimestreCivil(periodo))}`}
             className="inline-flex items-center gap-1.5 rounded text-xs font-semibold text-sky-300 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
             Auditar ou regravar {periodo} no Painel do Ciclo <ArrowUpRight size={13} aria-hidden />
           </Link>
@@ -226,12 +227,4 @@ function NotasDigitadas({ notas, periodo, aoConcluir }: {
       {erro && <p role="alert" className="mt-2 text-xs text-red-300">{erro}</p>}
     </section>
   );
-}
-
-/** "Ago/2026" → "Jul/2026": o 1º mês do trimestre civil, que é como o Painel do Ciclo abre. */
-function trimestreDe(periodo: string) {
-  const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-  const [m, a] = periodo.split("/");
-  const i = MESES.indexOf(m);
-  return encodeURIComponent(`${MESES[Math.max(0, i - (i % 3))]}/${a}`);
 }

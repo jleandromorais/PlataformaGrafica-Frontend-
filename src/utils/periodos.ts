@@ -19,6 +19,13 @@ export function deslocaPeriodo(p: string, n: number): string {
   return `${MESES_ABREV[t % 12]}/${Math.floor(t / 12)}`;
 }
 
+/** "Ago/2026" → "Jul/2026": o 1º mês do trimestre civil, que é como o Painel do Ciclo abre. */
+export function inicioDoTrimestreCivil(periodo: string): string {
+  const [m, a] = periodo.split("/");
+  const i = MESES_ABREV.indexOf(m);
+  return `${MESES_ABREV[Math.max(0, i - (i % 3))]}/${a}`;
+}
+
 /** Endereço do Painel do Ciclo, no trimestre `ciclo` (1º mês, "Abr/2026") quando for um período válido. */
 export function linkDoPainel(ciclo: string | null | undefined): string {
   return lerPeriodo(ciclo) ? `${ROTA_INICIAL}?trimestre=${encodeURIComponent(ciclo!)}` : ROTA_INICIAL;

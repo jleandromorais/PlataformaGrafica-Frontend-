@@ -13,6 +13,7 @@ import type { EstadoProva } from "../../components/ui/useProvaRealDoMes";
 import { brl, dataHora } from "../../utils/format";
 import { contabil } from "../Auditoria/formatoProva";
 import type { ProvaRealRPV } from "../../types";
+import { inicioDoTrimestreCivil } from "../../utils/periodos";
 
 export function ProvaRealRPV({ periodo, estado, cardRef, className = "" }: {
   periodo: string | null;
@@ -105,7 +106,7 @@ export function ProvaRealRPV({ periodo, estado, cardRef, className = "" }: {
 
       {periodo && (
         <Card.Footer className="mt-auto pt-4">
-          <Link to={`/ciclo?trimestre=${trimestreDe(periodo)}`}
+          <Link to={`/ciclo?trimestre=${encodeURIComponent(inicioDoTrimestreCivil(periodo))}`}
             className="inline-flex items-center gap-1.5 rounded text-xs font-semibold text-sky-300 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
             Ver {periodo} no Painel do Ciclo <ArrowUpRight size={13} aria-hidden />
           </Link>
@@ -138,12 +139,4 @@ function Origem({ titulo, valor, selo, detalhe, link }: {
       </div>
     </li>
   );
-}
-
-/** "Ago/2026" → "Jul/2026": o 1º mês do trimestre civil, que é como o Painel do Ciclo abre. */
-function trimestreDe(periodo: string) {
-  const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-  const [m, a] = periodo.split("/");
-  const i = MESES.indexOf(m);
-  return encodeURIComponent(`${MESES[Math.max(0, i - (i % 3))]}/${a}`);
 }

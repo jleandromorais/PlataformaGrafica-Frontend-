@@ -5,7 +5,7 @@ import { Calculator, Save, Upload, Plus, Trash2, Database, TrendingUp, Loader2, 
 import { Conferencia } from "../../components/ui/Conferencia";
 import { CardFormula } from "../../components/ui/CardFormula";
 import { PeriodoClicavel } from "../../components/ui/PeriodoClicavel";
-import { trimestreDoPMPVNaUrl } from "../../utils/periodos";
+import { MESES_ABREV, trimestreDoPMPVNaUrl } from "../../utils/periodos";
 import { useProvaRealDoMes } from "../../components/ui/useProvaRealDoMes";
 import { linhaDoMes } from "../../utils/linhaDoMes";
 import { rolarAteCardSeEscondido } from "../../utils/rolagem";
@@ -35,7 +35,6 @@ const buscarProvaDaSessao = (id: string) => getProvaRealPMPV(Number(id));
 
 const MESES_NOME = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-const MESES_ABREV = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const EMPRESAS_PADRAO = ["PETROBRAS", "GALP", "PETRORECONCAVO", "BRAVA", "ENEVA", "ORIZON"];
 const ABAS = ["Mês 1", "Mês 2", "Mês 3"] as const;
 type Aba = (typeof ABAS)[number];
