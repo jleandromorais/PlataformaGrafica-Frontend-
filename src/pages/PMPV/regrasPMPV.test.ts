@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { ProvaRealPMPV } from "../../types";
+import { num } from "../../utils/format";
 import {
-  diasDoMes, linhaVazia, novoId, paraNumero, paraTexto, paraVolume, partesDoAviso, periodosDe, reservarIdsAte,
+  dadosDoCalculo, dadosPorMesDaSessao, diasDoMes, formulaAplicada, linhaVazia, novoId, paraNumero, paraTexto, paraVolume, partesDoAviso, periodosDe, reservarIdsAte,
   trimestresDaPlanilha,
 } from "./regrasPMPV";
 
@@ -34,6 +36,10 @@ describe("paraVolume (igual ao _limpar_str_volume do desktop)", () => {
     expect(paraVolume("1234567,5")).toBe(1234567.5);
     expect(paraVolume("1.234.567,5")).toBe(1234567.5);
     expect(paraVolume("")).toBe(0);
+  });
+
+  it("com um só ponto, o ponto é decimal: \"1.000\" vira 1 (comportamento atual, igual ao desktop)", () => {
+    expect(paraVolume("1.000")).toBe(1);
   });
 });
 
@@ -69,5 +75,48 @@ describe("ids das linhas", () => {
     expect(novoId()).toBe(a + 101);
     reservarIdsAte(1); // nunca volta para trás
     expect(novoId()).toBe(a + 102);
+  });
+});
+
+describe("dadosDoCalculo e dadosPorMesDaSessao", () => {
+  const linha = (empresa: string, molecula = "1,5", qdc = "1000") =>
+    ({ ...linhaVazia(empresa), molecula, transporte: "0,5", logistica: "", qdc });
+  const linhas = { "Mês 1": [linha(" GALP ")], "Mês 2": [linha("BRAVA", "")], "Mês 3": [linha("")] };
+
+  it("monta o corpo do cálculo com números, dias e campos vazios", () => {
+    const { dados_extraidos, dias_config } = dadosDoCalculo(linhas, [30, 31, 31]);
+    expect(dias_config).toEqual({ "Mês 1": 30, "Mês 2": 31, "Mês 3": 31 });
+    expect(dados_extraidos["Mês 1"]).toEqual([
+      { empresa: "GALP", molecula: 1.5, transporte: 0.5, logistica: 0, volume: 1000, campos_vazios: ["Logística"] },
+    ]);
+    expect(dados_extraidos["Mês 2"][0].campos_vazios).toEqual(["Molécula", "Logística"]);
+    expect(dados_extraidos["Mês 3"]).toHaveLength(1); // no cálculo, linha sem empresa ainda vai
+  });
+
+  it("a sessão usa o nome do mês e deixa de fora linha sem empresa", () => {
+    const porMes = dadosPorMesDaSessao(linhas, ["Nov", "Dez", "Jan"]);
+    expect(Object.keys(porMes)).toEqual(["Novembro", "Dezembro", "Janeiro"]);
+    expect(porMes.Novembro).toEqual([{ empresa: "GALP", molecula: 1.5, transporte: 0.5, logistica: 0, volume: 1000 }]);
+    expect(porMes.Janeiro).toEqual([]);
+  });
+});
+
+describe("formulaAplicada", () => {
+  const prova = {
+    custo_total_calculado: 3000, volume_total: 1000, pmpv_calculado: 3, conta_grafica: -0.25, preco_final_calculado: 2.75,
+  } as ProvaRealPMPV;
+
+  it("escreve as três linhas com o sinal da Conta Gráfica", () => {
+    expect(formulaAplicada(prova)).toEqual([
+      `PMPV = ${num(3000, 2)} ÷ ${num(1000, 2)} = ${num(3, 4)}`,
+      `Preço final = ${num(3, 4)} − ${num(0.25, 4)} = ${num(2.75, 4)}`,
+      `VP = Σ volume = ${num(1000, 2)} m³`,
+    ]);
+  });
+
+  it("sem Conta Gráfica, pula o preço final; sem os números ou sem prova, não há fórmula", () => {
+    expect(formulaAplicada({ ...prova, conta_grafica: null })).toHaveLength(2);
+    expect(formulaAplicada({ ...prova, volume_total: null })).toBeUndefined();
+    expect(formulaAplicada(null)).toBeUndefined();
   });
 });

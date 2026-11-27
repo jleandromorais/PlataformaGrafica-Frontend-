@@ -20,15 +20,15 @@ import { textoPVAutomatico } from "../../utils/prAutomatico";
 import { mensagemDeErro } from "../../api/client";
 import { esquecer, guardar, lembrar } from "../../utils/lembrar";
 import { brl, brlEntrada, dataHora, num, parseBRL } from "../../utils/format";
-import type { EmpresaLinha, PMPVHistoricoLinha, PMPVMargem, PMPVLinhaCalculo, PMPVResultado } from "../../types";
+import type { PMPVHistoricoLinha, PMPVMargem, PMPVResultado } from "../../types";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { LinhasEsqueleto } from "../../components/ui/EsqueletoTabela";
 import { Paginacao } from "../../components/ui/Paginacao";
 import { usePaginacao } from "../../utils/paginacao";
 import { Button } from "../../components/ui/Button";
-import { ABAS, CHAVE_RASCUNHO, MESES_NOME, diasDoMes, linhaVazia, linhasDaSessao, linhasPadrao, novoId,
-  paraNumero, paraTexto, paraVolume, partesDoAviso, periodosDe, reservarIdsAte, trimestreDoMesAtual, trimestresDaPlanilha,
+import { ABAS, CHAVE_RASCUNHO, MESES_NOME, dadosDoCalculo, dadosPorMesDaSessao, diasDoMes, formulaAplicada, linhaVazia, linhasDaSessao, linhasPadrao, novoId,
+  paraTexto, partesDoAviso, periodosDe, reservarIdsAte, trimestreDoMesAtual, trimestresDaPlanilha,
   type Aba, type LinhaEdit, type OrigemDados, type Rascunho, type Trimestre } from "./regrasPMPV";
 import { INPUT, LABEL, PANEL } from "./estilos";
 import { Painel } from "./Painel";
@@ -327,23 +327,7 @@ export default function PMPVPage() {
     if (!cgValida) return setErro("Aguarde: ainda estou buscando o PR salvo deste trimestre.");
     if (!anoValido) return setErro("O ano precisa estar entre 2000 e 2100.");
 
-    const dados_extraidos: Record<string, PMPVLinhaCalculo[]> = {};
-    const dias_config: Record<string, number> = {};
-    ABAS.forEach((a, i) => {
-      dias_config[a] = dias[i];
-      dados_extraidos[a] = linhas[a].map((l) => ({
-        empresa: l.empresa.trim(),
-        molecula: paraNumero(l.molecula),
-        transporte: paraNumero(l.transporte),
-        logistica: paraNumero(l.logistica),
-        volume: paraVolume(l.qdc),
-        campos_vazios: [
-          !l.molecula.trim() && "Molécula",
-          !l.transporte.trim() && "Transporte",
-          !l.logistica.trim() && "Logística",
-        ].filter(Boolean) as string[],
-      }));
-    });
+    const { dados_extraidos, dias_config } = dadosDoCalculo(linhas, dias);
 
     setOcupado("calcular");
     try {
@@ -379,15 +363,7 @@ export default function PMPVPage() {
   const salvar = async () => {
     if (!resultado) return;
     limparMensagens();
-    const dados_por_mes: Record<string, EmpresaLinha[]> = {};
-    ABAS.forEach((a, i) => {
-      dados_por_mes[MESES_NOME[MESES_ABREV.indexOf(mesesTri[i])]] = linhas[a]
-        .filter((l) => l.empresa.trim())
-        .map((l) => ({
-          empresa: l.empresa.trim(), molecula: paraNumero(l.molecula), transporte: paraNumero(l.transporte),
-          logistica: paraNumero(l.logistica), volume: paraVolume(l.qdc),
-        }));
-    });
+    const dados_por_mes = dadosPorMesDaSessao(linhas, mesesTri);
     // Mesmo nome que o desktop gera (tela_pmpv.salvar).
     const nome = `PMPV_${trimestre.replace(/ /g, "_").replace(/-/g, "_")}_${ano}`;
 
@@ -490,13 +466,7 @@ export default function PMPVPage() {
 
   // A prova real só vale como destaque quando a sessão tem linhas e resultado para comparar.
   const provaDaSessao = prova.dados && !prova.erro && prova.dados.tem_linhas && prova.dados.tem_resultado ? prova.dados : null;
-  const aplicada = provaDaSessao && provaDaSessao.custo_total_calculado !== null && provaDaSessao.volume_total !== null && provaDaSessao.pmpv_calculado !== null ? [
-    `PMPV = ${num(provaDaSessao.custo_total_calculado, 2)} ÷ ${num(provaDaSessao.volume_total, 2)} = ${num(provaDaSessao.pmpv_calculado, 4)}`,
-    ...(provaDaSessao.conta_grafica !== null && provaDaSessao.preco_final_calculado !== null
-      ? [`Preço final = ${num(provaDaSessao.pmpv_calculado, 4)} ${provaDaSessao.conta_grafica < 0 ? "−" : "+"} ${num(Math.abs(provaDaSessao.conta_grafica), 4)} = ${num(provaDaSessao.preco_final_calculado, 4)}`]
-      : []),
-    `VP = Σ volume = ${num(provaDaSessao.volume_total, 2)} m³`,
-  ] : undefined;
+  const aplicada = formulaAplicada(provaDaSessao);
 
   // A tarifa média vem do back (PV + margem); só vale se o cálculo usou a margem que está na tela.
   const tarifaOk = !!resultado && resultado.tarifa_media !== undefined && valorMargem !== null && resultado.margem_regulatoria === valorMargem;

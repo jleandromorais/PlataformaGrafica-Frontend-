@@ -1,6 +1,7 @@
 /** Regras puras da tela do PMPV: tipos das linhas em edição, períodos do trimestre e leitura dos
  * números digitados. Não calcula o PMPV: isso é do backend. */
-import type { PMPVResultado, PMPVSessaoDoTrimestre } from "../../types";
+import type { EmpresaLinha, PMPVLinhaCalculo, PMPVResultado, PMPVSessaoDoTrimestre, ProvaRealPMPV } from "../../types";
+import { num } from "../../utils/format";
 import { MESES_ABREV } from "../../utils/periodos";
 
 // ─── Regras de período (espelham tela_pmpv.py) ──────────────────────────────
@@ -123,4 +124,53 @@ export function partesDoAviso(texto: string): { titulo?: string; itens: string[]
 export function trimestreDoMesAtual(trimestres: Trimestre[]): string {
   const atual = MESES_ABREV[new Date().getMonth()];
   return trimestres.find((t) => t.meses.includes(atual))?.label ?? trimestres[0]?.label ?? "";
+}
+
+// ─── O que vai para o backend ───────────────────────────────────────────────
+
+/** Linhas da tela → corpo de POST /pmpv/calcular (dados por aba e dias de cada mês). */
+export function dadosDoCalculo(linhas: Record<Aba, LinhaEdit[]>, dias: number[]) {
+  const dados_extraidos: Record<string, PMPVLinhaCalculo[]> = {};
+  const dias_config: Record<string, number> = {};
+  ABAS.forEach((a, i) => {
+    dias_config[a] = dias[i];
+    dados_extraidos[a] = linhas[a].map((l) => ({
+      empresa: l.empresa.trim(),
+      molecula: paraNumero(l.molecula),
+      transporte: paraNumero(l.transporte),
+      logistica: paraNumero(l.logistica),
+      volume: paraVolume(l.qdc),
+      campos_vazios: [
+        !l.molecula.trim() && "Molécula",
+        !l.transporte.trim() && "Transporte",
+        !l.logistica.trim() && "Logística",
+      ].filter(Boolean) as string[],
+    }));
+  });
+  return { dados_extraidos, dias_config };
+}
+
+/** Linhas da tela → `dados_por_mes` da sessão gravada, pelo nome do mês ("Fevereiro"); sem empresa fica de fora. */
+export function dadosPorMesDaSessao(linhas: Record<Aba, LinhaEdit[]>, mesesTri: string[]) {
+  const dados_por_mes: Record<string, EmpresaLinha[]> = {};
+  ABAS.forEach((a, i) => {
+    dados_por_mes[MESES_NOME[MESES_ABREV.indexOf(mesesTri[i])]] = linhas[a]
+      .filter((l) => l.empresa.trim())
+      .map((l) => ({
+        empresa: l.empresa.trim(), molecula: paraNumero(l.molecula), transporte: paraNumero(l.transporte),
+        logistica: paraNumero(l.logistica), volume: paraVolume(l.qdc),
+      }));
+  });
+  return dados_por_mes;
+}
+
+/** A fórmula da prova real com os números da sessão; undefined se falta algum número. */
+export function formulaAplicada(provaDaSessao: ProvaRealPMPV | null): string[] | undefined {
+  return provaDaSessao && provaDaSessao.custo_total_calculado !== null && provaDaSessao.volume_total !== null && provaDaSessao.pmpv_calculado !== null ? [
+    `PMPV = ${num(provaDaSessao.custo_total_calculado, 2)} ÷ ${num(provaDaSessao.volume_total, 2)} = ${num(provaDaSessao.pmpv_calculado, 4)}`,
+    ...(provaDaSessao.conta_grafica !== null && provaDaSessao.preco_final_calculado !== null
+      ? [`Preço final = ${num(provaDaSessao.pmpv_calculado, 4)} ${provaDaSessao.conta_grafica < 0 ? "−" : "+"} ${num(Math.abs(provaDaSessao.conta_grafica), 4)} = ${num(provaDaSessao.preco_final_calculado, 4)}`]
+      : []),
+    `VP = Σ volume = ${num(provaDaSessao.volume_total, 2)} m³`,
+  ] : undefined;
 }
