@@ -1,7 +1,7 @@
 import { usePreviaCascata } from "../../components/ui/usePreviaCascata";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Calculator, Save, Upload, Plus, Trash2, Database, TrendingUp, Loader2, Scale } from "lucide-react";
+import { Calculator, Save, Upload, Plus, Database, TrendingUp, Loader2, Scale } from "lucide-react";
 import { Conferencia } from "../../components/ui/Conferencia";
 import { CardFormula } from "../../components/ui/CardFormula";
 import { PeriodoClicavel } from "../../components/ui/PeriodoClicavel";
@@ -20,297 +20,24 @@ import { textoPVAutomatico } from "../../utils/prAutomatico";
 import { mensagemDeErro } from "../../api/client";
 import { esquecer, guardar, lembrar } from "../../utils/lembrar";
 import { brl, brlEntrada, dataHora, num, parseBRL } from "../../utils/format";
-import type { EmpresaLinha, PMPVHistoricoLinha, PMPVMargem, PMPVLinhaCalculo, PMPVResultado, PMPVSessaoDoTrimestre } from "../../types";
+import type { EmpresaLinha, PMPVHistoricoLinha, PMPVMargem, PMPVLinhaCalculo, PMPVResultado } from "../../types";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { LinhasEsqueleto } from "../../components/ui/EsqueletoTabela";
 import { Paginacao } from "../../components/ui/Paginacao";
 import { usePaginacao } from "../../utils/paginacao";
 import { Button } from "../../components/ui/Button";
+import { ABAS, CHAVE_RASCUNHO, MESES_NOME, diasDoMes, linhaVazia, linhasDaSessao, linhasPadrao, novoId,
+  paraNumero, paraTexto, paraVolume, partesDoAviso, periodosDe, reservarIdsAte, trimestreDoMesAtual, trimestresDaPlanilha,
+  type Aba, type LinhaEdit, type OrigemDados, type Rascunho, type Trimestre } from "./regrasPMPV";
+import { INPUT, LABEL, PANEL } from "./estilos";
+import { Painel } from "./Painel";
+import { Seletor } from "./Seletor";
+import { TabelaMes } from "./TabelaMes";
+import { OrigemDosDados } from "./OrigemDosDados";
 
 /** Busca da prova real de uma sessão: a chave é o id da sessão (em texto). Função estável do módulo. */
 const buscarProvaDaSessao = (id: string) => getProvaRealPMPV(Number(id));
-
-// ─── Regras de período (espelham tela_pmpv.py) ──────────────────────────────
-
-const MESES_NOME = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-const EMPRESAS_PADRAO = ["PETROBRAS", "GALP", "PETRORECONCAVO", "BRAVA", "ENEVA", "ORIZON"];
-const ABAS = ["Mês 1", "Mês 2", "Mês 3"] as const;
-type Aba = (typeof ABAS)[number];
-
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
-const LABEL = "text-xs font-semibold text-zinc-400";
-
-interface Trimestre { label: string; meses: string[] }
-
-/** Linha em edição: campos numéricos como texto para aceitar vírgula e campo vazio. */
-interface LinhaEdit {
-  id: number;
-  empresa: string;
-  molecula: string;
-  transporte: string;
-  logistica: string;
-  qdc: string;
-}
-
-/** O que a tela lembra ao trocar de página. Não guarda o arquivo (File), só o que ele gerou. */
-interface Rascunho {
-  trimestre: string;
-  ano: number;
-  linhas: Record<Aba, LinhaEdit[]>;
-  aba: Aba;
-  margemTexto: string;
-  resultado: PMPVResultado | null;
-  prAoGuardar: number | null; // PR em que o resultado foi calculado
-  sujo?: boolean;             // true: as linhas foram editadas e ainda não salvas (só então vencem o banco)
-}
-const CHAVE_RASCUNHO = "pmpv:rascunho";
-
-/** De onde vieram as linhas que a tabela mostra agora. */
-type OrigemDados =
-  | { tipo: "carregando" }
-  | { tipo: "salva"; sessao: PMPVSessaoDoTrimestre }
-  | { tipo: "vazia" }
-  | { tipo: "rascunho" }
-  | { tipo: "erro"; mensagem: string };
-
-/** Linhas gravadas no banco → linhas da tabela (o `volume` gravado é o QDC digitado). */
-const linhasDaSessao = (sessao: PMPVSessaoDoTrimestre, periodos: string[]): Record<Aba, LinhaEdit[]> =>
-  Object.fromEntries(ABAS.map((a, i) => [a, (sessao.meses[periodos[i]] ?? []).map((l) => ({
-    id: proximoId++, empresa: l.empresa, molecula: paraTexto(l.molecula),
-    transporte: paraTexto(l.transporte), logistica: paraTexto(l.logistica), qdc: paraTexto(l.volume),
-  }))])) as Record<Aba, LinhaEdit[]>;
-
-// `let` (não const) porque cresce a cada linha criada; ao restaurar um rascunho é preciso
-// empurrá-lo para cima do maior id guardado.
-let proximoId = 1;
-const linhaVazia = (empresa = ""): LinhaEdit =>
-  ({ id: proximoId++, empresa, molecula: "", transporte: "", logistica: "", qdc: "" });
-const linhasPadrao = () => EMPRESAS_PADRAO.map((e) => linhaVazia(e));
-
-/** Ex.: ["Nov","Dez","Jan"], 2025 → ["Nov/2025","Dez/2025","Jan/2026"] (virada de ano). */
-function periodosDe(meses: string[], ano: number): string[] {
-  let anoAtual = ano;
-  return meses.map((m, i) => {
-    if (i > 0 && MESES_ABREV.indexOf(m) < MESES_ABREV.indexOf(meses[i - 1])) anoAtual += 1;
-    return `${m}/${anoAtual}`;
-  });
-}
-
-function diasDoMes(periodo: string): number {
-  const [abrev, ano] = periodo.split("/");
-  return new Date(Number(ano), MESES_ABREV.indexOf(abrev) + 1, 0).getDate();
-}
-
-/** Igual ao `_val` do desktop: vírgula vira ponto; vazio/inválido = 0. */
-function paraNumero(txt: string): number {
-  const v = parseFloat(txt.trim().replace(",", "."));
-  return Number.isFinite(v) ? v : 0;
-}
-
-/** Igual ao `_limpar_str_volume` do desktop: aceita "1.234.567" ou "1234567,5". */
-function paraVolume(txt: string): number {
-  let limpo = txt.replace(/,/g, ".").replace(/[^\d.]/g, "");
-  const partes = limpo.split(".");
-  if (partes.length > 2) {
-    const ultimo = partes[partes.length - 1];
-    limpo = ultimo.length === 3 ? partes.join("") : partes.slice(0, -1).join("") + "." + ultimo;
-  }
-  const v = parseFloat(limpo);
-  return Number.isFinite(v) ? v : 0;
-}
-
-const paraTexto = (v: number) => (v ? String(v).replace(".", ",") : "");
-
-/** Trimestres que a planilha cobre inteiros, ex.: "Nov - Jan, ano 2025" (ano = do 1º mês).
- *  Independe da ordem/duplicatas das colunas; `atual` (o que já foi tentado) fica de fora. */
-function trimestresDaPlanilha(trimestres: Trimestre[], encontrados: string[], atual: string): string[] {
-  const tem = new Set(encontrados);
-  const anos = new Set(encontrados.map((p) => Number(p.split("/")[1])).filter(Number.isFinite));
-  const sugestoes = new Set<string>();
-  anos.forEach((ano) => {
-    trimestres.forEach((t) => {
-      if (t.meses.length && periodosDe(t.meses, ano).every((m) => tem.has(m))) sugestoes.add(`${t.label}, ano ${ano}`);
-    });
-  });
-  sugestoes.delete(atual);
-  return [...sugestoes];
-}
-
-/** O aviso vem como texto com quebras de linha. Se a primeira linha termina em ":",
- * ela é o título e as outras são os itens; senão, cada linha é um item. */
-function partesDoAviso(texto: string): { titulo?: string; itens: string[] } {
-  const linhas = texto.split("\n").map((l) => l.trim()).filter(Boolean);
-  if (linhas.length > 1 && linhas[0].endsWith(":")) return { titulo: linhas[0], itens: linhas.slice(1) };
-  return { itens: linhas };
-}
-
-function trimestreDoMesAtual(trimestres: Trimestre[]): string {
-  const atual = MESES_ABREV[new Date().getMonth()];
-  return trimestres.find((t) => t.meses.includes(atual))?.label ?? trimestres[0]?.label ?? "";
-}
-
-// ─── Componentes ────────────────────────────────────────────────────────────
-
-function Painel({ title, subtitle, children, right }: {
-  title: string; subtitle?: string; children: React.ReactNode; right?: React.ReactNode;
-}) {
-  return (
-    <section className={`${PANEL} overflow-hidden`}>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-6">
-        <div>
-          <h2 className="text-base font-semibold text-white">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-sm text-zinc-400">{subtitle}</p>}
-        </div>
-        {right}
-      </div>
-      <div className="p-5 sm:p-6">{children}</div>
-    </section>
-  );
-}
-
-function Seletor<T extends string | number>({ opcoes, valor, onChange, rotulo }: {
-  opcoes: T[]; valor: T; onChange: (v: T) => void; rotulo: (v: T) => string;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {opcoes.map((o) => (
-        <button
-          key={String(o)}
-          type="button"
-          onClick={() => onChange(o)}
-          aria-pressed={valor === o}
-          className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-            valor === o
-              ? "border border-sky-500/40 bg-white/[0.08] text-sky-300"
-              : "border border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:border-white/[0.14] hover:text-zinc-200"
-          }`}
-        >
-          {rotulo(o)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const INPUT = "rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-sm text-zinc-100 tabular-nums placeholder-zinc-600 transition-colors";
-const GRADE = "grid grid-cols-[minmax(10rem,2.2fr)_repeat(3,minmax(5.5rem,1fr))_minmax(5.5rem,1fr)_minmax(7rem,1.2fr)_minmax(7.5rem,1.2fr)_2rem] items-center gap-2";
-
-function TabelaMes({ linhas, dias, onChange }: {
-  linhas: LinhaEdit[]; dias: number; onChange: (l: LinhaEdit[]) => void;
-}) {
-  const atualizar = (id: number, campo: keyof LinhaEdit, valor: string) =>
-    onChange(linhas.map((l) => (l.id === id ? { ...l, [campo]: valor } : l)));
-
-  return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[56rem] space-y-1.5">
-        <div className={`${GRADE} rounded-lg bg-white/[0.03] px-3 py-2.5 text-xs font-semibold text-zinc-400`}>
-          <span>Empresa</span>
-          <span>Molécula</span>
-          <span>Transporte</span>
-          <span>Logística</span>
-          <span className="text-right">Total R$/m³</span>
-          <span>QDC (m³/dia)</span>
-          <span className="text-right">Volume ({dias} dias)</span>
-          <span className="sr-only">Remover</span>
-        </div>
-        {linhas.map((l) => {
-          const total = paraNumero(l.molecula) + paraNumero(l.transporte) + paraNumero(l.logistica);
-          const volume = paraVolume(l.qdc) * dias;
-          return (
-            <div key={l.id} className={`${GRADE} rounded-lg border border-white/[0.05] bg-white/[0.015] px-3 py-1.5`}>
-              <input aria-label="Empresa" value={l.empresa} onChange={(e) => atualizar(l.id, "empresa", e.target.value)} className={`w-full ${INPUT}`} />
-              {(["molecula", "transporte", "logistica"] as const).map((campo) => (
-                <input
-                  key={campo}
-                  aria-label={`${campo} — ${l.empresa}`}
-                  inputMode="decimal"
-                  placeholder="0,0000"
-                  value={l[campo]}
-                  onChange={(e) => atualizar(l.id, campo, e.target.value)}
-                  className={`w-full ${INPUT}`}
-                />
-              ))}
-              <span className="text-right text-sm font-medium tabular-nums text-sky-300">{total.toFixed(4).replace(".", ",")}</span>
-              <input
-                aria-label={`QDC — ${l.empresa}`}
-                inputMode="decimal"
-                placeholder="0"
-                value={l.qdc}
-                onChange={(e) => atualizar(l.id, "qdc", e.target.value)}
-                className={`w-full ${INPUT} text-amber-300`}
-              />
-              <span className="text-right text-sm tabular-nums text-zinc-300">{volume ? num(volume) : "—"}</span>
-              <button
-                type="button"
-                onClick={() => onChange(linhas.filter((x) => x.id !== l.id))}
-                aria-label={`Remover ${l.empresa || "linha"}`}
-                className="flex items-center justify-center rounded-md p-1 text-zinc-600 transition-colors hover:bg-red-500/10 hover:text-red-400"
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
-          );
-        })}
-        {linhas.length === 0 && (
-          <p className="py-6 text-center text-sm text-zinc-500">Nenhuma empresa neste mês. Adicione uma ou importe a Memória de Cálculo.</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** Uma linha acima da tabela dizendo de onde vieram os dados que ela mostra. */
-function OrigemDosDados({ origem, faixa, onRecarregar }: {
-  origem: OrigemDados; faixa: string; onRecarregar: () => void;
-}) {
-  const BOTAO = "rounded text-sky-300 underline underline-offset-2 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400";
-  const caixa = "mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed";
-  if (origem.tipo === "carregando") {
-    return (
-      <div role="status" className={`${caixa} border-white/[0.07] bg-white/[0.02] text-zinc-400`}>
-        <Loader2 size={13} className="animate-spin" aria-hidden /> Buscando o que já foi gravado para {faixa}…
-      </div>
-    );
-  }
-  if (origem.tipo === "salva") {
-    const s = origem.sessao;
-    return (
-      <div aria-live="polite" className={`${caixa} border-emerald-500/20 bg-emerald-500/[0.06] text-zinc-300`}>
-        <Database size={13} className="text-emerald-300" aria-hidden />
-        <span>
-          Dados salvos de {faixa}: sessão nº {s.sessao_id}
-          {s.data_criacao ? `, gravada em ${s.data_criacao}` : ", gravada agora"}
-          {s.pmpv ? <> · PMPV <strong className="font-semibold text-sky-300">{brl(s.pmpv, 4)}</strong></> : null}.
-          {" "}Para mudar, edite e salve de novo.
-        </span>
-      </div>
-    );
-  }
-  if (origem.tipo === "vazia") {
-    return (
-      <div aria-live="polite" className={`${caixa} border-amber-500/20 bg-amber-500/[0.06] text-amber-200`}>
-        Nada gravado ainda para {faixa}. Importe a Memória de Cálculo ou digite as empresas, calcule e grave.
-      </div>
-    );
-  }
-  if (origem.tipo === "rascunho") {
-    return (
-      <div aria-live="polite" className={`${caixa} border-sky-500/20 bg-sky-500/[0.06] text-zinc-300`}>
-        <span>Edições de {faixa} ainda <strong className="font-semibold text-sky-200">não salvas</strong>. Calcule e salve para gravar.</span>
-        <button type="button" onClick={onRecarregar} className={BOTAO}>Descartar e ver o que está gravado</button>
-      </div>
-    );
-  }
-  return (
-    <div role="alert" className={`${caixa} border-red-500/25 bg-red-500/[0.06] text-red-200`}>
-      <span>{origem.mensagem}</span>
-      <button type="button" onClick={onRecarregar} className={BOTAO}>Tentar de novo</button>
-    </div>
-  );
-}
 
 // ─── Página ─────────────────────────────────────────────────────────────────
 
@@ -402,7 +129,7 @@ export default function PMPVPage() {
         if (valido) {
           // Os ids novos precisam ficar acima dos restaurados, senão duas linhas teriam o mesmo id.
           const maiorId = ABAS.flatMap((a) => valido.linhas[a]).reduce((m, l) => Math.max(m, l.id), 0);
-          proximoId = Math.max(proximoId, maiorId + 1);
+          reservarIdsAte(maiorId);
           setLinhas(valido.linhas);
           if (ABAS.includes(valido.aba)) setAba(valido.aba);
           if (Number.isFinite(valido.ano)) setAno(valido.ano);
@@ -729,7 +456,7 @@ export default function PMPVPage() {
         const doMes = r.meses[periodos[i]];
         if (!doMes) return;
         novas[a] = doMes.map((l) => ({
-          id: proximoId++, empresa: l.empresa, molecula: paraTexto(l.molecula),
+          id: novoId(), empresa: l.empresa, molecula: paraTexto(l.molecula),
           transporte: paraTexto(l.transporte), logistica: paraTexto(l.logistica), qdc: paraTexto(l.volume),
         }));
         importados += 1;
