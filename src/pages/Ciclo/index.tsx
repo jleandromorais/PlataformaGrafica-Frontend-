@@ -12,7 +12,7 @@ import {
   apurarPR, buscarTrimestreSR, gerarMinutaNotaTecnica, gerarRelatorioTrimestral, getHistoricoAuditoria, getHistoricoCGF, getHistoricoConcilia,
   getHistoricoRET, getHistoricoSCG, getPMPVMensal, getPR, getPVTrimestre, getSituacaoCiclo,
 } from "../../api";
-import { mensagemDeErro } from "../../api/client";
+import { mensagemDeErro, vazioSe404 } from "../../api/client";
 import { brl, num } from "../../utils/format";
 import { salvarArquivo } from "../../utils/download";
 import { NOMES_ETAPA, mapaDoTrimestre, type Etapa, type Situacao } from "../../utils/pastaCiclo";
@@ -42,7 +42,7 @@ import {
 import { AguardandoAprovacao } from "./AguardandoAprovacao";
 import { linkDoCiclo, useManterPeriodoNaUrl, usePeriodoDaUrl } from "../../utils/periodoNaUrl";
 import { esquecer, guardar, lembrar } from "../../utils/lembrar";
-import { reabrirPasta, type ArquivoDaPastaCiclo, type ChavePasta, type PastaLida } from "../../utils/pasta";
+import { lerComPrazo, reabrirPasta, type ArquivoDaPastaCiclo, type ChavePasta, type PastaLida } from "../../utils/pasta";
 import { ehZip, lerZipDaPasta } from "../../utils/zipCiclo";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { EsqueletoLista } from "../../components/ui/EsqueletoLista";
@@ -105,8 +105,9 @@ async function carregar(meses: string[], mesesPR: string[]): Promise<Dados> {
     vazio<PRApuracao | null>(apurarPR(mesesPR), null),
     vazio<number | null>(getPR(chaveDoPR(mesesPR)).then((r) => r.pr), null),
     vazio<PVTrimestre | null>(getPVTrimestre(chavePV.trimestre, chavePV.ano), null),
-    // Mesmo critério do Processar: sem PMPV salvo (ou sem resposta), conta como faltando.
-    Promise.all(meses.map((m) => getPMPVMensal(m).then((r) => r.pmpv || 0).catch(() => 0))),
+    // Mesmo critério do Processar: sem PMPV salvo (404) conta como faltando. Rede fora ou erro do
+    // servidor não é "falta o PMPV": cai no erro do Painel, com o botão Tentar de novo.
+    Promise.all(meses.map((m) => getPMPVMensal(m).then((r) => r.pmpv || 0).catch(vazioSe404(0)))),
     getSituacaoCiclo(`${meses[0]}_${meses[2]}`),
   ]);
   return { auditoria, cgf, ret, concilia, scg, srSalvo, pr, prSalvo, pv, pmpv, situacao };
@@ -422,7 +423,7 @@ export default function CicloPage() {
     setAvisoLeitura(null);
     setEstadoPasta("lendo");
     try {
-      const [pasta, k] = await Promise.all([ler(), chave ?? Promise.resolve(null)]);
+      const [pasta, k] = await Promise.all([lerComPrazo(ler()), chave ?? Promise.resolve(null)]);
       if (!pasta.arquivos.size) {
         setAvisoLeitura({ variante: "atencao", titulo: oQue === "o .zip" ? "O .zip está vazio" : "A pasta está vazia",
           texto: `Não encontrei nenhum arquivo ${pasta.raiz ? `em “${pasta.raiz}”` : "na pasta escolhida"}. Confira se é a pasta das notas do ano (ex.: ${nomePasta}) e tente de novo.`,

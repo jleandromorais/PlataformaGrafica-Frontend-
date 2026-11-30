@@ -44,7 +44,11 @@ export async function auditarMes(envio: ArquivoDaPasta[], pastaRaiz: string, per
   const avisos = [...porCodigo.values()].map((a) => (a.n > 1 ? `${a.n}× ${a.mensagem}` : a.mensagem));
   // Diferente do gravado: o backend aponta empresa e nota. Sem isso, só some o detalhe.
   const diferencas = !erros.length && !outroMes && gravado !== null && (sempreComparar || Math.abs(r.totais.cgr_liquido - gravado) > 1)
-    ? await diferencasAuditoria(periodo, r.itens).catch(() => undefined) : undefined;
+    ? await diferencasAuditoria(periodo, r.itens).catch(() => {
+      // Sem a comparação, o aviso de "empresa gravada que seria apagada" sumiria calado.
+      avisos.unshift("Não consegui comparar com o que está gravado: confira as empresas do mês antes de gravar.");
+      return undefined;
+    }) : undefined;
   return {
     r, erros, outroMes, naoLidos, avisos, diferencas,
     ...(planilha ? { comparacao: r.comparacao, avisoComparacao: r.aviso_comparacao, planilhaIlegivel: ilegivel?.mensagem } : {}),

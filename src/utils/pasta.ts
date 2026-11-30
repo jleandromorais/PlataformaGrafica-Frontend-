@@ -1,4 +1,5 @@
 import type { ArquivoDaPasta } from "../api";
+import { NOME_PRAZO_ESGOTADO } from "../api/client";
 
 /** Arquivos de uma pasta escolhida no navegador (input com webkitdirectory),
  * com o caminho relativo SEM a pasta raiz. `extensoes` sem ponto, minúsculas. */
@@ -37,7 +38,27 @@ export type ArquivoDaPastaCiclo = File | { getFile(): Promise<File> };
 /** Arquivos da pasta: caminho sem a pasta raiz → arquivo (como o input com webkitdirectory). */
 export interface PastaLida { raiz: string; arquivos: Map<string, ArquivoDaPastaCiclo> }
 
-export const abrirArquivo = (a: ArquivoDaPastaCiclo): Promise<File> => (a instanceof File ? Promise.resolve(a) : a.getFile());
+/** Pasta grande, no OneDrive ou em rede pode travar a leitura no navegador sem nunca dar erro. */
+export const PRAZO_LEITURA_MS = 60_000;
+const DICA_PRAZO = "Se a pasta está no OneDrive ou na rede, copie-a para o disco local (ex.: C:\\Notas) "
+  + "ou use o .zip da pasta, e tente de novo.";
+
+/** Espera `p` até `ms`; passou do prazo → erro com a mensagem (o que travou e o que fazer). */
+export function comPrazo<T>(p: Promise<T>, ms: number, mensagem: string): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const prazo = new Promise<never>((_, rejeitar) => {
+    t = setTimeout(() => rejeitar(Object.assign(new Error(mensagem), { name: NOME_PRAZO_ESGOTADO })), ms);
+  });
+  return Promise.race([p, prazo]).finally(() => clearTimeout(t));
+}
+
+export const abrirArquivo = (a: ArquivoDaPastaCiclo): Promise<File> => (a instanceof File
+  ? Promise.resolve(a)
+  : comPrazo(a.getFile(), PRAZO_LEITURA_MS, `o navegador não conseguiu abrir um arquivo da pasta em 1 minuto. ${DICA_PRAZO}`));
+
+/** Mesma espera, para listar a pasta arrastada ou o .zip. */
+export const lerComPrazo = <T,>(p: Promise<T>): Promise<T> =>
+  comPrazo(p, PRAZO_LEITURA_MS, `A leitura da pasta passou de 1 minuto e foi interrompida. ${DICA_PRAZO}`);
 
 // Só lista os nomes: abrir cada arquivo (getFile) com milhares deles, em OneDrive ou
 // rede, levava minutos. O mapa só precisa dos nomes; o Processar abre na hora de enviar.
