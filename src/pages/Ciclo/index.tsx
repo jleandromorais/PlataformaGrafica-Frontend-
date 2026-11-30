@@ -58,6 +58,7 @@ import { calcularProximoPasso, proximoDoBack, type ChavePasso, type DestinoBloqu
 import { alertaDoRP, valorDoRP } from "./rpDoMes";
 import { mudaTrimestre, trimestreSugerido } from "./trimestreSugerido";
 import { escolherPlanilha, planilhaDoTrimestre, type PlanilhaEscolhida } from "./planilhaDoTrimestre";
+import { useMudancasDaTrilha } from "./animacaoDaTrilha";
 
 const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
 
@@ -529,6 +530,9 @@ export default function CicloPage() {
 
   const passos = lista.filter((e) => e.chave !== "tarifa");
   const ativo = passoSelecionado(escolhido, proximo, passos.map((e) => e.chave));
+  // Animação da trilha só na MUDANÇA (de uma carga para a seguinte): o ✓ que acabou de ficar pronto e o selo "Próximo" que mudou.
+  const mudancas = useMudancasDaTrilha(dados, !carregando && !!dados,
+    { trimestre: meses[0], situacoes: Object.fromEntries(passos.map((e) => [e.chave, e.situacao])), proximo: proximo ?? null });
   // No estreito a trilha é uma faixa rolável: mantém o passo aberto à vista.
   const trilhaRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -654,13 +658,17 @@ export default function CicloPage() {
                   <li key={e.chave} className="min-w-[8.5rem] shrink-0 lg:min-w-0 lg:shrink">
                     <button type="button" onClick={() => { setEscolhido(e.chave); irParaSecao(idDoPasso(e.chave)); }} aria-current={aberto ? "step" : undefined}
                       title={bloqueio ? `Bloqueado: ${bloqueio.motivo}` : e.titulo}
-                      className={`flex h-full min-h-20 w-full flex-col items-start gap-1 border-t-4 px-3 py-3 text-left transition-colors ${
-                        aberto ? "border-sky-400 bg-sky-500/[0.08] text-white" : "border-transparent text-zinc-300 hover:bg-white/[0.04]"}`}>
+                      className={`trilha-passo flex h-full min-h-20 w-full flex-col items-start gap-1 border-t-4 px-3 py-3 text-left ${
+                        aberto ? "border-sky-400 bg-sky-500/[0.08] text-white"
+                          : `${e.situacao === "ok" ? "border-emerald-400/50" : "border-transparent"} text-zinc-300 hover:bg-white/[0.04]`}`}>
                       <span className="flex w-full items-center gap-2 text-xs tabular-nums text-zinc-500">
                         {numeroDaEtapa(e.chave)}
-                        {ICONE[e.situacao]}
+                        {/* key: o ícone remonta ao mudar de situação; a classe só vale para quem acabou de ficar pronto. */}
+                        <span key={e.situacao} className={`inline-flex ${mudancas.concluidosAgora.includes(e.chave) ? "animate-marca-check" : ""}`}>
+                          {ICONE[e.situacao]}
+                        </span>
                         {bloqueio && <Lock size={13} className="shrink-0 text-amber-300" aria-label="Bloqueado" />}
-                        {ehProximo && <span className="rounded-md bg-sky-500/20 px-1.5 py-0.5 text-xs font-semibold text-sky-200">Próximo<span className="sr-only"> (próximo passo)</span></span>}
+                        {ehProximo && <span className={`rounded-md bg-sky-500/20 px-1.5 py-0.5 text-xs font-semibold text-sky-200 ${mudancas.proximoMudou ? "animate-pulso-unico" : ""}`}>Próximo<span className="sr-only"> (próximo passo)</span></span>}
                       </span>
                       <span className="text-sm font-semibold">{etapaDaChave(e.chave).sigla ?? e.titulo.split(" — ")[0]}</span>
                       <span className="text-xs text-zinc-400">{SUBTITULO[e.chave]}</span>
