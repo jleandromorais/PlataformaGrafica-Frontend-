@@ -59,10 +59,15 @@ export async function lerPastaDaChave(chave: ChavePasta): Promise<PastaLida> {
 
 /** Relê uma pasta guardada só se o navegador ainda der a permissão SEM perguntar
  * (queryPermission não mostra aviso). Precisaria perguntar → null: arraste de novo. */
-export async function reabrirPasta(chave: ChavePasta): Promise<PastaLida | null> {
+export async function reabrirPasta(chave: ChavePasta, prazoMs = 10_000): Promise<PastaLida | null> {
   if (typeof chave?.queryPermission !== "function") return null;
-  if ((await chave.queryPermission({ mode: "read" })) !== "granted") return null;
-  return lerPastaDaChave(chave);
+  // Pasta grande, no OneDrive ou em rede pode travar a listagem: passou do prazo → null (arraste de novo).
+  const prazo = new Promise<null>((r) => setTimeout(() => r(null), prazoMs));
+  const ler = (async () => {
+    if ((await chave.queryPermission({ mode: "read" })) !== "granted") return null;
+    return lerPastaDaChave(chave);
+  })();
+  return Promise.race([ler, prazo]);
 }
 
 /** Copia cada arquivo para a memória antes do envio. Pasta em rede/OneDrive pode falhar

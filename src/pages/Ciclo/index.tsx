@@ -312,9 +312,12 @@ export default function CicloPage() {
       setCaminhos(g.caminhos);
       if (!g.chave) return;
       setEstadoPasta("lendo");
-      const lida = await reabrirPasta(g.chave).catch(() => null);
-      if (lida) setArquivos(lida.arquivos);
-      setEstadoPasta("parada");
+      try {
+        const lida = await reabrirPasta(g.chave).catch(() => null);
+        if (lida) setArquivos((atual) => (atual.size ? atual : lida.arquivos)); // não sobrescreve pasta arrastada no meio
+      } finally {
+        setEstadoPasta("parada");
+      }
     });
   }, []);
 
