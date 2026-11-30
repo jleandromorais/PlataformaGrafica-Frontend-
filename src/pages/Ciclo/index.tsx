@@ -56,7 +56,7 @@ import { classesDoBotao } from "../../components/ui/estilosBotao";
 import { DivergenciaSCG } from "./DivergenciaSCG";
 import { calcularProximoPasso, proximoDoBack, type ChavePasso, type DestinoBloqueio } from "./proximoPasso";
 import { alertaDoRP, valorDoRP } from "./rpDoMes";
-import { trimestreSugerido } from "./trimestreSugerido";
+import { mudaTrimestre, trimestreSugerido } from "./trimestreSugerido";
 import { escolherPlanilha, planilhaDoTrimestre, type PlanilhaEscolhida } from "./planilhaDoTrimestre";
 
 const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
@@ -368,6 +368,7 @@ export default function CicloPage() {
   }, []);
 
   const irPara = (novoAno: number, novoTri: number) => {
+    if (!mudaTrimestre({ ano, tri }, { ano: novoAno, tri: novoTri })) return; // mesmo trimestre: a carga não roda de novo e o esqueleto ficaria para sempre
     setCarregando(true);
     setProcessando(false);
     setPlanilhaEscolhida(null); // a planilha de um trimestre não vale para outro
