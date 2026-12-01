@@ -18,8 +18,11 @@ import {
   AGRUPAMENTOS, agrupar, grupoDoPeriodo, mesesComDados, unidadeDe,
   type Agrupamento, type ComMeses, type Trimestre,
 } from "./agrupamento";
+import {
+  CAIXA_TOOLTIP, ENTRADA, GRADE_DUPLA, LEGENDA, MARCA_SERIE, ROTULO_MONO, SECAO,
+  SUBTITULO_SECAO, TITULO_SECAO, atrasoDaEntrada,
+} from "./estiloEditorial";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
 const AXIS_TICK = { fill: "var(--chart-eixo)", fontSize: 11 };
 const GRID_STROKE = "var(--chart-grade)";
 const SUPERFICIE = "var(--chart-superficie)"; // cor do painel: serve de vão entre segmentos empilhados
@@ -46,7 +49,8 @@ export function SeletorAgrupamento({ valor, onChange, semTrimestres }: {
   valor: Agrupamento; onChange: (v: Agrupamento) => void; semTrimestres: boolean;
 }) {
   return (
-    <div className="flex gap-1 rounded-lg border border-white/[0.07] bg-white/[0.02] p-0.5" role="group" aria-label="Agrupar por">
+    // Botões retos, em mono; o escolhido ganha fundo e tinta forte (sem azul: o acento é só o SCG).
+    <div className="flex gap-0.5 border border-linha p-0.5" role="group" aria-label="Agrupar por">
       {AGRUPAMENTOS.map((a) => (
         <button
           key={a.valor}
@@ -54,8 +58,8 @@ export function SeletorAgrupamento({ valor, onChange, semTrimestres }: {
           onClick={() => onChange(a.valor)}
           aria-pressed={valor === a.valor}
           disabled={a.valor === "trimestre" && semTrimestres}
-          className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-40 ${
-            valor === a.valor ? "bg-white/[0.08] text-sky-300" : "text-zinc-400 hover:text-zinc-200"
+          className={`px-2.5 py-1 font-rotulo text-xs font-medium transition-colors duration-160 ease-editorial disabled:opacity-40 ${
+            valor === a.valor ? "bg-white/[0.08] text-white" : "text-zinc-400 hover:text-zinc-200"
           }`}
         >
           {a.rotulo}
@@ -84,11 +88,11 @@ function Painel({ titulo, subtitulo, legenda, acao, children }: {
   titulo: string; subtitulo: string; legenda?: ReactNode; acao?: ReactNode; children: ReactNode;
 }) {
   return (
-    <div className={`${PANEL} p-5 sm:p-7`}>
+    <div className={SECAO}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-white">{titulo}</h2>
-          <p className="mt-0.5 text-sm text-zinc-400">{subtitulo}</p>
+          <h2 className={TITULO_SECAO}>{titulo}</h2>
+          <p className={SUBTITULO_SECAO}>{subtitulo}</p>
         </div>
         {(acao || legenda) && (
           <div className="flex flex-col items-end gap-2">
@@ -107,7 +111,7 @@ function Vazio({ carregando, falhou }: { carregando: boolean; falhou: boolean })
   if (carregando && !falhou) return (
     <div role="status" className="mt-6">
       <span className="sr-only">Carregando o painel…</span>
-      <Skeleton className="h-64 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-none!" />
     </div>
   );
   return (
@@ -120,7 +124,7 @@ function Vazio({ carregando, falhou }: { carregando: boolean; falhou: boolean })
 
 function TooltipCaixa({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-raised px-3.5 py-2.5 text-xs shadow-[0_8px_24px_-8px_rgba(16,39,89,0.25)]">
+    <div className={CAIXA_TOOLTIP}>
       <p className="mb-1.5 font-medium text-zinc-300">{titulo}</p>
       <div className="space-y-0.5 num text-zinc-400">{children}</div>
     </div>
@@ -130,7 +134,7 @@ function TooltipCaixa({ titulo, children }: { titulo: string; children: ReactNod
 const Linha = ({ cor, rotulo, valor }: { cor?: string; rotulo: string; valor: string }) => (
   <p className="flex items-center justify-between gap-6">
     <span className="flex items-center gap-1.5">
-      {cor && <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: cor }} />}
+      {cor && <span className={MARCA_SERIE} style={{ backgroundColor: cor }} />}
       {rotulo}
     </span>
     <span className="font-semibold text-zinc-100">{valor}</span>
@@ -140,7 +144,7 @@ const Linha = ({ cor, rotulo, valor }: { cor?: string; rotulo: string; valor: st
 function TabelaDados({ colunas, linhas }: { colunas: string[]; linhas: string[][] }) {
   return (
     <details className="mt-4 text-sm">
-      <summary className="cursor-pointer text-zinc-500 hover:text-zinc-300">Ver como tabela</summary>
+      <summary className="cursor-pointer font-rotulo text-xs text-zinc-500 transition-colors duration-160 ease-editorial hover:text-zinc-300">Ver como tabela</summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[28rem] text-xs">
           <thead className="text-[0.68rem] text-zinc-500">
@@ -210,7 +214,7 @@ function PainelEmpresas({ ano, trimestres }: { ano?: string; trimestres: Trimest
             aria-label={`Escolher o ${unidadeDe(agrupamento)}`}
             value={grupo}
             onChange={(e) => setEscolhido(e.target.value)}
-            className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-xs font-semibold text-zinc-200"
+            className="border border-linha bg-white/[0.03] px-2.5 py-1 font-rotulo text-xs font-medium text-zinc-200"
           >
             {grupos.map((g) => <option key={g} value={g} className="bg-panel text-zinc-100">{g}</option>)}
           </select>
@@ -243,7 +247,7 @@ function PainelEmpresas({ ano, trimestres }: { ano?: string; trimestres: Trimest
                     );
                   }}
                 />
-                <Bar dataKey="cgr_liquido" name="CGR líquido" fill={COR_EMPRESA} radius={[0, 4, 4, 0]} maxBarSize={26}>
+                <Bar dataKey="cgr_liquido" name="CGR líquido" fill={COR_EMPRESA} radius={0} maxBarSize={26}>
                   <LabelList dataKey="cgr_liquido" position="right" formatter={(v) => brlCompact(Number(v))} fill="var(--chart-rotulo-forte)" fontSize={12} />
                 </Bar>
               </BarChart>
@@ -280,10 +284,10 @@ function PainelRet({ ano, trimestres }: { ano?: string; trimestres: Trimestre[] 
       acao={<SeletorAgrupamento valor={agrupamento} onChange={setAgrupamento} semTrimestres={trimestres.length === 0} />}
       legenda={
         dados && !vazio ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
+          <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 ${LEGENDA}`}>
             {dados.tipos.map((t) => (
               <span key={t} className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: corDoTipo(t, dados.tipos) }} /> {t}
+                <span className={MARCA_SERIE} style={{ backgroundColor: corDoTipo(t, dados.tipos) }} /> {t}
               </span>
             ))}
           </div>
@@ -310,14 +314,14 @@ function PainelRet({ ano, trimestres }: { ano?: string; trimestres: Trimestre[] 
                         {dados.tipos.map((t) => (
                           <Linha key={t} cor={corDoTipo(t, dados.tipos)} rotulo={t} valor={brl(linha[t] ?? 0)} />
                         ))}
-                        <div className="my-1 border-t border-white/10" />
+                        <div className="my-1 border-t border-linha" />
                         <Linha rotulo="Total" valor={brl(linha.total)} />
                         {agrupamento !== "mes" && <Linha rotulo="Meses com dados" valor={mesesComDados(linha.qtd_meses)} />}
                       </TooltipCaixa>
                     );
                   }}
                 />
-                {dados.tipos.map((t, i) => (
+                {dados.tipos.map((t) => (
                   <Bar
                     key={t}
                     dataKey={t}
@@ -327,7 +331,7 @@ function PainelRet({ ano, trimestres }: { ano?: string; trimestres: Trimestre[] 
                     stroke={SUPERFICIE}
                     strokeWidth={2}
                     maxBarSize={44}
-                    radius={i === dados.tipos.length - 1 ? [4, 4, 0, 0] : 0}
+                    radius={0}
                   />
                 ))}
               </BarChart>
@@ -375,8 +379,8 @@ function PainelVolumes({ ano, trimestres }: { ano?: string; trimestres: Trimestr
               ["Volume final", totais.volume_final],
             ].map(([rotulo, valor]) => (
               <div key={rotulo as string}>
-                <dt className="text-xs font-semibold text-zinc-500">{rotulo}</dt>
-                <dd className="mt-1 text-lg font-bold num text-white">
+                <dt className={ROTULO_MONO}>{rotulo}</dt>
+                <dd className="mt-1 font-display text-lg font-extrabold num text-white">
                   {m3Compacto(valor as number)} <span className="text-xs font-normal text-zinc-500">m³</span>
                 </dd>
               </div>
@@ -403,7 +407,7 @@ function PainelVolumes({ ano, trimestres }: { ano?: string; trimestres: Trimestr
                     );
                   }}
                 />
-                <Bar dataKey="volume_final" name="Volume final" fill={COR_VOLUME} radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="volume_final" name="Volume final" fill={COR_VOLUME} radius={0} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -418,12 +422,17 @@ function PainelVolumes({ ano, trimestres }: { ano?: string; trimestres: Trimestr
 }
 
 /** Painéis extras do Dashboard. `ano` segue o filtro da página (vazio = todos);
- *  `trimestresCivis` vem de /config/trimestres-civis (vazio = sem "Trimestral"). */
-export function PaineisExtras({ ano, trimestresCivis }: { ano?: string; trimestresCivis: Trimestre[] }) {
+ *  `trimestresCivis` vem de /config/trimestres-civis (vazio = sem "Trimestral").
+ *  `ordemDaEntrada`: lugar destes painéis na cascata de entrada da página (estiloEditorial). */
+export function PaineisExtras({ ano, trimestresCivis, ordemDaEntrada = 0 }: {
+  ano?: string; trimestresCivis: Trimestre[]; ordemDaEntrada?: number;
+}) {
   return (
     <>
-      <PainelEmpresas ano={ano} trimestres={trimestresCivis} />
-      <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-2">
+      <div className={ENTRADA} style={atrasoDaEntrada(ordemDaEntrada)}>
+        <PainelEmpresas ano={ano} trimestres={trimestresCivis} />
+      </div>
+      <div className={`${ENTRADA} ${GRADE_DUPLA} xl:grid-cols-2`} style={atrasoDaEntrada(ordemDaEntrada + 1)}>
         <PainelRet ano={ano} trimestres={trimestresCivis} />
         <PainelVolumes ano={ano} trimestres={trimestresCivis} />
       </div>

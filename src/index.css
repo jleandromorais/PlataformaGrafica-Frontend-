@@ -471,3 +471,72 @@
 :root[data-reduce-motion="true"] .animate-entrada {
   animation: none;
 }
+/* Com "menos movimento" no sistema, a entrada não roda: sem isso, o atraso da cascata deixaria
+   a seção invisível por até 200ms antes de aparecer. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-entrada {
+    animation: none !important;
+  }
+}
+
+/* Hover DECORATIVO das células da faixa de KPIs do Dashboard (KpiFaixa, components/ui/FaixaKpis.tsx).
+   A célula não é clicável: cursor padrão e nenhuma mudança de tamanho (só fundo, transform e cor).
+   - fundo: um véu de 4% da tinta (no escuro clareia, no claro escurece, porque "white" é a tinta);
+   - linha de 2px na cor da série (--cor-serie) crescendo da esquerda para a direita na base;
+   - número sobe 2px.
+   Entra em 160ms e sai em 240ms, sempre na curva editorial. Movimento só com ponteiro fino. */
+.kpi-faixa {
+  cursor: default;
+  transition: background-color 240ms var(--ease-editorial);
+}
+.kpi-faixa::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--cor-serie, var(--color-linha-forte));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease-editorial);
+  pointer-events: none;
+}
+.kpi-faixa__numero {
+  transition: transform 240ms var(--ease-editorial);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kpi-faixa:hover {
+    background-color: color-mix(in oklab, var(--color-white) 4%, transparent);
+    transition-duration: 160ms;
+  }
+  .kpi-faixa:hover::after {
+    transform: scaleX(1);
+    transition-duration: 160ms;
+  }
+  .kpi-faixa:hover .kpi-faixa__numero {
+    transform: translateY(-2px);
+    transition-duration: 160ms;
+  }
+}
+/* Menos movimento (sistema ou atributo da HeroUI): fica só a troca de fundo, sem animação. */
+@media (prefers-reduced-motion: reduce) {
+  .kpi-faixa,
+  .kpi-faixa::after,
+  .kpi-faixa__numero {
+    transition: none !important;
+  }
+  .kpi-faixa:hover::after { transform: scaleX(0); }
+  .kpi-faixa:hover .kpi-faixa__numero { transform: none; }
+}
+:root[data-reduce-motion="true"] .kpi-faixa,
+:root[data-reduce-motion="true"] .kpi-faixa::after,
+:root[data-reduce-motion="true"] .kpi-faixa__numero {
+  transition: none;
+}
+:root[data-reduce-motion="true"] .kpi-faixa:hover::after { transform: scaleX(0); }
+:root[data-reduce-motion="true"] .kpi-faixa:hover .kpi-faixa__numero { transform: none; }
+
+/* Eixos dos gráficos do Dashboard em mono (classe dash-editorial só na raiz dessa tela). */
+.dash-editorial .recharts-cartesian-axis-tick-value {
+  font-family: var(--font-rotulo);
+}
