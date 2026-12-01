@@ -103,6 +103,39 @@
 
   --font-sans: "Public Sans", "Segoe UI", system-ui, sans-serif;
 
+  /* ── Estilo "editorial técnico" (piloto: faixa de KPIs do Dashboard, docs/specs/SPEC_VISUAL_EDITORIAL.md) ──
+     Fontes pelo link do Google Fonts no index.html. Nomes próprios: --font-mono fica como está,
+     porque outras telas já o usam nas fórmulas. font-display = números grandes; font-rotulo =
+     rótulos pequenos em MAIÚSCULAS (o texto do app continua em Public Sans). */
+  --font-display: "Archivo", "Public Sans", system-ui, sans-serif;
+  --font-rotulo: "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  /* Tamanhos (1rem = 18px aqui). O número segue a largura da célula (cqi pede @container). */
+  /* Tamanho do rótulo: use text-(length:--text-rotulo); "text-rotulo" sozinho vira a COR (--color-rotulo). */
+  --text-rotulo: 0.6875rem;
+  --text-rotulo--line-height: 1rem;
+  --tracking-rotulo: 0.04em;
+  --text-kpi: clamp(1.5rem, 7cqi, 2.5rem);
+  --text-kpi--line-height: 1.1;
+
+  /* Filetes de 1px e cor dos rótulos. Claro aqui; escuro no bloco [data-theme="dark"].
+     O cinza 0.67 da referência reprova AA no papel claro (2,7:1): no claro o rótulo é 0.50 (5,4:1). */
+  --color-linha: oklch(0.88 0 0);
+  --color-linha-forte: oklch(0.80 0 0);
+  --color-rotulo: oklch(0.50 0 0);
+  /* Azul principal como TEXTO pequeno: no claro um tom mais escuro (4,6:1), porque o principal dá 3,3:1. */
+  --color-acento-texto: oklch(0.54 0.18 253.83);
+
+  /* Uma curva só no estilo (utilitário ease-editorial). Hover/cor: 160ms (duration-160). */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Entrada da faixa: aparece e sobe 4px, uma vez, em 360ms (animate-entrada). */
+  --animate-entrada: entrada 360ms var(--ease-editorial) both;
+  @keyframes entrada {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+
   /* Brilho que atravessa o "esqueleto" enquanto a tela carrega (components/ui/Skeleton). */
   --animate-shine: shine 1.6s ease-in-out infinite;
   @keyframes shine {
@@ -150,6 +183,12 @@
   --color-marinho-claro: var(--color-primaria-claro);
 
   --color-white: #f4f6fa;
+
+  /* Editorial no escuro: filetes cinza neutros e rótulo cinza médio (6,45:1 sobre o canvas). */
+  --color-linha: oklch(0.30 0 0);
+  --color-linha-forte: oklch(0.38 0 0);
+  --color-rotulo: oklch(0.67 0 0);
+  --color-acento-texto: var(--color-primaria);
 
   --color-zinc-50: #fafafa;
   --color-zinc-100: #f4f4f5;
@@ -425,4 +464,10 @@
 }
 :root[data-reduce-motion="true"] .realce-secao {
   transition: none;
+}
+
+/* Entrada do estilo editorial (animate-entrada): parada para quem pediu menos movimento pelo
+   atributo da HeroUI. A preferência do sistema já é tratada no @layer base. */
+:root[data-reduce-motion="true"] .animate-entrada {
+  animation: none;
 }

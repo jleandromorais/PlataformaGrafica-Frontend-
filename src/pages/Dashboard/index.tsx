@@ -39,7 +39,8 @@ import { AvisoCascataPendente } from "../../components/ui/AvisoCascataPendente";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { EsqueletoLista } from "../../components/ui/EsqueletoLista";
-import { GradeKpis, Kpi } from "../../components/ui/KpiCard";
+import { FaixaKpis, KpiFaixa } from "../../components/ui/FaixaKpis";
+import { rotuloDaFaixa } from "../../components/ui/rotuloFaixaKpis";
 import { brl, brlCompact } from "../../utils/format";
 import { getDashboard, getTrimestresCivis } from "../../api";
 import { mensagemDeErro } from "../../api/client";
@@ -51,7 +52,9 @@ import { GLOSSARIO, type Sigla } from "../../utils/glossario";
 
 const TODOS_OS_ANOS = "Todos os anos";
 
-/** Os 6 cards do topo. `accent` é a mesma cor da etapa nos gráficos abaixo, para ligar os dois. */
+/** Os 6 KPIs do topo, na ordem da fórmula (CGR → CGF → RPV → RET → RP → SCG). `accent` é a mesma
+ * cor da etapa nos gráficos abaixo (vira o quadrado de 8px da faixa). `Icon` não aparece no piloto
+ * do estilo editorial; fica aqui para voltar fácil se o piloto for recusado. */
 const KPI_CAMPOS: {
   chave: keyof KpiMensal;
   sigla: Sigla;
@@ -59,10 +62,10 @@ const KPI_CAMPOS: {
   accent: string;
 }[] = [
   { chave: "cgr", sigla: "CGR", Icon: Search, accent: "var(--chart-azul)" },
-  { chave: "ret", sigla: "RET", Icon: Receipt, accent: "var(--chart-ambar)" },
   { chave: "cgf", sigla: "CGF", Icon: FileText, accent: "var(--chart-teal)" },
-  { chave: "rp", sigla: "RP", Icon: Coins, accent: "var(--chart-violeta)" },
   { chave: "rpv", sigla: "RPV", Icon: Scale, accent: "var(--chart-rosa)" },
+  { chave: "ret", sigla: "RET", Icon: Receipt, accent: "var(--chart-ambar)" },
+  { chave: "rp", sigla: "RP", Icon: Coins, accent: "var(--chart-violeta)" },
   { chave: "scg", sigla: "SCG", Icon: Briefcase, accent: "var(--chart-verde)" },
 ];
 
@@ -449,38 +452,41 @@ export default function DashboardPage() {
           </Alert>
         )}
 
-        {/* ── KPIs do último mês ─────────────────────────────────────── */}
+        {/* ── KPIs do último mês (PILOTO do estilo editorial: faixa sem cards, FaixaKpis) ── */}
 
         {!ultimoMes && !loading ? (
           erro ? null : (
+            // Vazio: o mesmo aviso de antes, entre dois filetes em vez do painel arredondado.
             <EmptyState
               label="Nenhum período calculado ainda."
               hint="Os indicadores aparecem aqui depois do primeiro cálculo mensal."
-              className={`${PANEL} py-12`}
+              className="border-y border-linha-forte py-12"
             />
           )
         ) : (
-          // Enquanto carrega, os cards já aparecem com sigla e nome; só o número vira esqueleto.
-          <GradeKpis titulo="Indicadores do último mês completo" carregando={!ultimoMes} atualizando={false} tres>
-            {KPI_CAMPOS.map(({ chave, sigla, Icon, accent }) => {
+          // Enquanto carrega, as células já aparecem com sigla e nome; só o número vira esqueleto.
+          // Ao trocar de ano, os números antigos ficam (esmaecidos) até chegarem os novos.
+          <FaixaKpis rotulo={rotuloDaFaixa(ultimoMes?.periodo)} carregando={!ultimoMes}
+            atualizando={loading && !!ultimoMes}>
+            {KPI_CAMPOS.map(({ chave, sigla, accent }) => {
               const valor = ultimoMes ? (ultimoMes[chave] as number) : 0;
               const anterior = mesAnterior?.[chave] as number | undefined;
               const delta = anterior === undefined ? null : valor - anterior;
 
               return (
-                <Kpi
+                <KpiFaixa
                   key={chave}
-                  icone={<Icon size={16} aria-hidden />}
                   sigla={sigla}
                   nome={GLOSSARIO[sigla].nome}
                   cor={accent}
+                  resultado={chave === "scg"}
                   carregando={!ultimoMes}
                   valor={<ValorKpi valor={valor} />}
                   detalhe={<Tendencia delta={delta} varLabel={mesAnterior?.periodo} />}
                 />
               );
             })}
-          </GradeKpis>
+          </FaixaKpis>
         )}
 
         {/* ── Gráfico principal + composição ────────────────────────── */}
