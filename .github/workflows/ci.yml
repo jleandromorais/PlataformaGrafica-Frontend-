@@ -1,0 +1,45 @@
+# Confere o front antes de chegar ao site: o Vercel só faz o build ao publicar,
+# sem rodar lint nem testes. Roda em todo PR para a main e em todo push na main.
+name: CI — Front
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Um push novo no mesmo PR cancela a rodada anterior (não gasta tempo com código velho).
+concurrency:
+  group: ci-front-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Lint, tipos, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint (eslint)
+        run: npm run lint
+
+      - name: Tipos (TypeScript)
+        run: npx tsc -b
+
+      - name: Testes (vitest)
+        run: npm test
+
+      - name: Build (o mesmo que o Vercel faz)
+        run: npx vite build
