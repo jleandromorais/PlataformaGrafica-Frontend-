@@ -52,12 +52,14 @@ export default function LoginPage() {
       <form onSubmit={enviar} className="flex flex-col gap-4">
         {erro && <Alert variant="error" className="whitespace-pre-line">{erro}</Alert>}
         <Input label="E-mail" type="email" autoComplete="email" required autoFocus
+          className="rounded-none! border-linha focus:border-primaria"
           icon={<Mail size={15} />} placeholder="voce@arpe.pe.gov.br"
           value={email} onChange={(e) => setEmail(e.target.value)} />
         <Input label="Senha" type="password" autoComplete="current-password" required
+          className="rounded-none! border-linha focus:border-primaria"
           icon={<Lock size={15} />} placeholder="Sua senha"
           value={senha} onChange={(e) => setSenha(e.target.value)} />
-        <Button type="submit" variant="solid" size="lg" loading={enviando} className="mt-1 w-full justify-center text-sm">Entrar</Button>
+        <Button type="submit" variant="solid" size="lg" loading={enviando} className="mt-1 w-full justify-center rounded-none! text-sm">Entrar</Button>
       </form>
     </AuthShell>
   );
