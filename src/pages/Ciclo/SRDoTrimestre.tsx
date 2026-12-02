@@ -25,7 +25,7 @@ import {
 import type { SRProposta, SRPropostaLinha, SituacaoCiclo } from "../../types";
 import { avisoSelicAberta } from "./proximoPasso";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "border border-linha bg-panel";
 const tarifa = (v: number) => brl(v, 4);
 
 export function SRDoTrimestre({ meses, selic, onGravado }: {
@@ -94,8 +94,8 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
 
   return (
     <section aria-labelledby="sr-ciclo-titulo" className={`${PANEL} p-5 sm:p-6`}>
-      <h2 id="sr-ciclo-titulo" className="text-base font-semibold text-white">SR — Saldo Remanescente de {meses[0]} a {meses[meses.length - 1]}</h2>
-      <p className="mt-1 text-sm text-zinc-400">
+      <h2 id="sr-ciclo-titulo" className="font-display text-lg font-extrabold leading-6 tracking-[-0.01em] text-white">SR — Saldo Remanescente de {meses[0]} a {meses[meses.length - 1]}</h2>
+      <p className="mt-1 font-rotulo text-xs text-rotulo">
         VP do PMPV, VF do CGF, PR e SELIC do Banco Central.
       </p>
 
@@ -107,7 +107,7 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
       )}
 
       <div className="mt-4">
-        <Button variant="primary" icon={<Calculator size={15} />} loading={carregando} onClick={() => calcular()}>
+        <Button variant="primary" className="rounded-none!" icon={<Calculator size={15} />} loading={carregando} onClick={() => calcular()}>
           {proposta ? `Calcular de novo o SR de ${faixa}` : `Calcular SR de ${faixa}`}
         </Button>
       </div>
@@ -188,7 +188,7 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
           ) : null}
 
           <div className="mt-4">
-            <Button variant="solid" ref={botaoGravar} onClick={() => setConfirmar(true)}
+            <Button variant="solid" className="rounded-none!" ref={botaoGravar} onClick={() => setConfirmar(true)}
               disabled={!proposta.pode_gravar || gravando || carregando}>
               {gravando ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden /> : <Save size={15} aria-hidden />}
               {gravando ? "Gravando…" : `Gravar o SR de ${faixa}`}

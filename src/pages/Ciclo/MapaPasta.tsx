@@ -85,8 +85,8 @@ export function MapaPasta({ mapa, meses, raiz, total, caminhos = [], processar, 
         </table>
       </div>
       {aberta && (
-        <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-sm">
-          <p className="font-semibold text-zinc-100">{NOMES_ETAPA[aberta.etapa]} · {aberta.periodo}</p>
+        <div className="mt-3 border border-linha bg-white/[0.02] p-4 text-sm">
+          <p className="font-display font-bold tracking-[-0.01em] text-zinc-100">{NOMES_ETAPA[aberta.etapa]} · {aberta.periodo}</p>
           {aberta.conjuntos.length > 0 && (
             <ul className="mt-2 space-y-0.5 text-xs text-zinc-400">
               {aberta.conjuntos.map((c) => <li key={c} className="break-all">📁 {c || "(direto na pasta escolhida)"}</li>)}

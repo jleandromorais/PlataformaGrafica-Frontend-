@@ -22,14 +22,14 @@ export function TarifaMediaDoCiclo({ trimestre, versao, link, semLink = false }:
     return () => { vigente = false; };
   }, [trimestre, id]);
 
-  const fechar = semLink ? null : <Link to={link} className={classesDoBotao("primary", "sm")}>Fechar no PMPV</Link>;
+  const fechar = semLink ? null : <Link to={link} className={classesDoBotao("primary", "sm", "rounded-none!")}>Fechar no PMPV</Link>;
 
   if (carregando) {
     return (
       <div role="status" className="space-y-2">
         <span className="sr-only">Consultando a tarifa média…</span>
-        <Skeleton className="h-4 w-4/5" />
-        <Skeleton className="h-4 w-3/5" />
+        <Skeleton className="h-4 w-4/5 rounded-none!" />
+        <Skeleton className="h-4 w-3/5 rounded-none!" />
         {fechar}
       </div>
     );
@@ -47,15 +47,15 @@ export function TarifaMediaDoCiclo({ trimestre, versao, link, semLink = false }:
   return (
     <div className="space-y-2">
       {d.cruzaAno && (
-        <p className="text-xs text-zinc-400">O trimestre cruza o ano: uma tarifa para a MB de cada ano. O sistema não escolhe qual vale.</p>
+        <p className="font-rotulo text-xs text-rotulo">O trimestre cruza o ano: uma tarifa para a MB de cada ano. O sistema não escolhe qual vale.</p>
       )}
       <ul className="space-y-1.5">
         {d.linhas.map((l) => (
-          <li key={l.ano} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2">
+          <li key={l.ano} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border border-linha bg-white/[0.02] px-3 py-2">
             <span className="min-w-0 text-sm text-zinc-300">{l.origem}</span>
             {l.tarifa
-              ? <span className="text-sm tabular-nums text-zinc-400">Tarifa média <b className="text-base font-semibold text-white">{l.tarifa}</b></span>
-              : <span className="text-sm text-zinc-500">sem tarifa</span>}
+              ? <span className="font-rotulo text-xs tabular-nums text-rotulo">Tarifa média <b className="font-display text-base font-extrabold text-white">{l.tarifa}</b></span>
+              : <span className="font-rotulo text-xs text-rotulo">sem tarifa</span>}
           </li>
         ))}
       </ul>
