@@ -62,8 +62,13 @@ import { useMudancasDaTrilha } from "./animacaoDaTrilha";
 
 // Estilo editorial (mesmos tokens do Dashboard em index.css): superfícies retas e filetes de 1px.
 const PANEL = "border border-linha bg-panel";
-const SECAO_PASSO = "border-t border-linha-forte pt-5 sm:pt-6";
+const SECAO_PASSO = "border-t border-linha-forte pt-5 sm:pt-6 transition-colors duration-160 ease-editorial";
 const numPasso = (n: number | null) => (n == null ? "" : String(n).padStart(2, "0"));
+const SELO_SITUACAO: Record<Situacao, { texto: string; classe: string }> = {
+  ok: { texto: "Pronto", classe: "border-emerald-400/30 bg-emerald-500/[0.06] text-emerald-300" },
+  atencao: { texto: "Atenção", classe: "border-amber-400/35 bg-amber-500/[0.07] text-amber-200" },
+  falta: { texto: "Pendente", classe: "border-linha bg-white/[0.02] text-rotulo" },
+};
 
 // O que o Painel guarda no navegador (utils/lembrar) para sobreviver a recarregar a página.
 const MEMORIA_PASTA = "ciclo:pasta";
@@ -574,16 +579,23 @@ export default function CicloPage() {
   /** Resumo do passo aberto: título, valores por mês, bloqueio e o botão que leva à tela dele. */
   const resumo = (e: Etapa_) => {
     const bloqueio = bloqueios[e.chave];
+    const emFoco = e.chave === ativo;
+    const selo = SELO_SITUACAO[e.situacao];
     const vaiParaTela = !bloqueio && e.chave !== proximo && e.chave !== "sr" && e.chave !== "pr" && e.chave !== "pv";
     return (
-      <div className={SECAO_PASSO}>
+      <div className={`${SECAO_PASSO} ${emFoco ? "border-t-2 border-t-primaria" : ""}`}>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="flex items-baseline gap-2.5 font-display text-lg font-extrabold leading-6 tracking-[-0.01em] text-white">
-            <span className="font-rotulo text-xs font-medium tabular-nums text-rotulo">{numPasso(numeroDaEtapa(e.chave))}</span>
+            <span className={`font-rotulo text-xs font-medium tabular-nums ${emFoco ? "text-acento-texto" : "text-rotulo"}`}>
+              {numPasso(numeroDaEtapa(e.chave))}
+            </span>
             <span>{e.titulo}</span>
           </h2>
-          <span className="ml-auto flex items-center gap-2">
-            {ICONE[e.situacao]}
+          <span className="ml-auto flex items-center gap-2.5">
+            <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 font-rotulo text-xs font-medium ${selo.classe}`}>
+              <span aria-hidden className="inline-flex">{ICONE[e.situacao]}</span>
+              <span>{selo.texto}</span>
+            </span>
             {bloqueio ? (
               <Link to={linkDoDestino(bloqueio.destino)} className={classesDoBotao("ghost", "md", "rounded-none!")}>
                 {bloqueio.destino === "pmpv_novo" ? `Abrir o PMPV de ${mesesPR[0].split("/")[0]} a ${mesesPR[2].split("/")[0]}` : ROTULO_DESTINO[bloqueio.destino]}

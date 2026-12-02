@@ -60,20 +60,24 @@ export default function CadastroPage() {
         )}
         {erro && <Alert variant="error" className="whitespace-pre-line">{erro}</Alert>}
         <Input label="Nome" autoComplete="name" required autoFocus
+          className="rounded-none! border-linha focus:border-primaria"
           icon={<User size={15} />} placeholder="Seu nome"
           value={nome} onChange={(e) => setNome(e.target.value)} />
         <Input label="E-mail" type="email" autoComplete="email" required
+          className="rounded-none! border-linha focus:border-primaria"
           icon={<Mail size={15} />} placeholder="voce@arpe.pe.gov.br"
           value={email} onChange={(e) => setEmail(e.target.value)} />
         <Input label="Senha" type="password" autoComplete="new-password" required
+          className="rounded-none! border-linha focus:border-primaria"
           icon={<Lock size={15} />} placeholder="Mínimo de 8 caracteres"
           error={senhaCurta ? "Mínimo de 8 caracteres." : undefined}
           value={senha} onChange={(e) => setSenha(e.target.value)} />
         <Input label="Repita a senha" type="password" autoComplete="new-password" required
+          className="rounded-none! border-linha focus:border-primaria"
           icon={<Lock size={15} />} placeholder="Digite a senha novamente"
           error={naoConfere ? "As senhas não coincidem." : undefined}
           value={confirmar} onChange={(e) => setConfirmar(e.target.value)} />
-        <Button type="submit" variant="solid" size="lg" loading={enviando} disabled={fechado} className="mt-1 w-full justify-center text-sm">Criar conta</Button>
+        <Button type="submit" variant="solid" size="lg" loading={enviando} disabled={fechado} className="mt-1 w-full justify-center rounded-none! text-sm">Criar conta</Button>
       </form>
     </AuthShell>
   );
