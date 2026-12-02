@@ -73,7 +73,7 @@ export function ProvaReal({ periodo, estado, cardRef, aoMudar, className = "" }:
               <table className={`w-full text-sm ${temDevolucoes ? "min-w-[40rem]" : "min-w-[34rem]"}`}>
                 <caption className="sr-only">CGR de {d.periodo} por empresa, da maior para a menor participação</caption>
                 <thead className="text-[0.7rem] text-zinc-400">
-                  <tr className="border-b border-white/[0.07]">
+                  <tr className="border-b border-linha">
                     <th scope="col" className="py-2 pr-3 text-left font-semibold">Empresa</th>
                     <th scope="col" className="w-[30%] py-2 pr-3 text-left font-semibold">Participação no CGR</th>
                     <th scope="col" className="py-2 pl-3 text-right font-semibold">Compras</th>
@@ -81,7 +81,7 @@ export function ProvaReal({ periodo, estado, cardRef, aoMudar, className = "" }:
                     <th scope="col" className="py-2 pl-3 text-right font-semibold">CGR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05] tabular-nums">
+                <tbody className="divide-y divide-linha tabular-nums">
                   {empresas.map((e) => {
                     const fatia = participacao(e.cgr, d);
                     return (
@@ -114,11 +114,11 @@ export function ProvaReal({ periodo, estado, cardRef, aoMudar, className = "" }:
 
             {/* O fechamento: a soma das partes contra o valor gravado. A "Diferença" é o resultado
                 da tela, então fica numa faixa própria no pé do bloco, com ícone + texto (não só cor). */}
-            <div className="mt-4 overflow-hidden rounded-lg border border-white/[0.07] bg-white/[0.02] text-sm tabular-nums">
+            <div className="mt-4 overflow-hidden rounded-lg border border-linha bg-white/[0.02] text-sm tabular-nums">
               <dl className="space-y-1.5 px-4 py-3">
                 <div className="flex justify-between gap-4"><dt className="text-zinc-400">Σ compras sem tributos</dt><dd className="text-zinc-200">{brl(d.compras)}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-zinc-400">− devoluções</dt><dd className={d.devolucoes ? "text-red-300" : "text-zinc-500"}>{contabil(d.devolucoes)}</dd></div>
-                <div className="flex justify-between gap-4 border-t border-white/[0.08] pt-1.5">
+                <div className="flex justify-between gap-4 border-t border-linha pt-1.5">
                   <dt className="font-semibold text-zinc-200">= CGR das notas</dt><dd className="font-semibold text-sky-200">{contabil(d.cgr_das_notas)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">

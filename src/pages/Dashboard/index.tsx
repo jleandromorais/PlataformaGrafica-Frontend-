@@ -33,25 +33,32 @@ import { Link } from "react-router-dom";
 import { Select } from "../../components/ui/Input";
 import { classesDoBotao } from "../../components/ui/estilosBotao";
 import { MODULOS } from "../../components/layout/modulos";
-import { PageHeader } from "../../components/layout/PageHeader";
+import { CabecalhoEditorial } from "./CabecalhoEditorial";
 import { Alert } from "../../components/ui/Alert";
 import { AvisoCascataPendente } from "../../components/ui/AvisoCascataPendente";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { EsqueletoLista } from "../../components/ui/EsqueletoLista";
-import { GradeKpis, Kpi } from "../../components/ui/KpiCard";
+import { FaixaKpis, KpiFaixa } from "../../components/ui/FaixaKpis";
+import { rotuloDaFaixa } from "../../components/ui/rotuloFaixaKpis";
 import { brl, brlCompact } from "../../utils/format";
 import { getDashboard, getTrimestresCivis } from "../../api";
 import { mensagemDeErro } from "../../api/client";
 import type { DashboardResponse, KpiMensal } from "../../types";
 import { PaineisExtras, SeletorAgrupamento } from "./PaineisExtras";
 import { agrupar, unidadeDe, type Agrupamento } from "./agrupamento";
+import {
+  CAIXA_TOOLTIP, ENTRADA, GRADE_DUPLA, LEGENDA, MARCA_SERIE, ROTULO_MONO, SECAO,
+  SUBTITULO_SECAO, TITULO_SECAO, atrasoDaEntrada,
+} from "./estiloEditorial";
 import { Valor } from "../../components/ui/Valor";
 import { GLOSSARIO, type Sigla } from "../../utils/glossario";
 
 const TODOS_OS_ANOS = "Todos os anos";
 
-/** Os 6 cards do topo. `accent` é a mesma cor da etapa nos gráficos abaixo, para ligar os dois. */
+/** Os 6 KPIs do topo, na ordem da fórmula (CGR → CGF → RPV → RET → RP → SCG). `accent` é a mesma
+ * cor da etapa nos gráficos abaixo (vira o quadrado de 8px da faixa). `Icon` não aparece no piloto
+ * do estilo editorial; fica aqui para voltar fácil se o piloto for recusado. */
 const KPI_CAMPOS: {
   chave: keyof KpiMensal;
   sigla: Sigla;
@@ -59,10 +66,10 @@ const KPI_CAMPOS: {
   accent: string;
 }[] = [
   { chave: "cgr", sigla: "CGR", Icon: Search, accent: "var(--chart-azul)" },
-  { chave: "ret", sigla: "RET", Icon: Receipt, accent: "var(--chart-ambar)" },
   { chave: "cgf", sigla: "CGF", Icon: FileText, accent: "var(--chart-teal)" },
-  { chave: "rp", sigla: "RP", Icon: Coins, accent: "var(--chart-violeta)" },
   { chave: "rpv", sigla: "RPV", Icon: Scale, accent: "var(--chart-rosa)" },
+  { chave: "ret", sigla: "RET", Icon: Receipt, accent: "var(--chart-ambar)" },
+  { chave: "rp", sigla: "RP", Icon: Coins, accent: "var(--chart-violeta)" },
   { chave: "scg", sigla: "SCG", Icon: Briefcase, accent: "var(--chart-verde)" },
 ];
 
@@ -127,8 +134,6 @@ function agruparTrimestres(
   return resultado;
 }
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
-
 const AXIS_TICK = {
   fill: "var(--chart-eixo)",
   fontSize: 11,
@@ -158,7 +163,7 @@ const TooltipBRL = ({
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="rounded-lg border border-white/10 bg-raised px-3.5 py-2.5 text-xs shadow-[0_8px_24px_-8px_rgba(16,39,89,0.25)]">
+    <div className={CAIXA_TOOLTIP}>
       <p className="mb-1 font-medium text-zinc-400">{label}</p>
 
       {payload.map((p) => (
@@ -186,12 +191,12 @@ function SectionHeading({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-base font-semibold text-white">
+        <h2 className={TITULO_SECAO}>
           {title}
         </h2>
 
         {subtitle && (
-          <p className="mt-0.5 text-sm text-zinc-400">
+          <p className={SUBTITULO_SECAO}>
             {subtitle}
           </p>
         )}
@@ -242,7 +247,7 @@ function GraficoOuEsqueleto({
   children: ReactNode;
 }) {
   return carregando ? (
-    <Skeleton className="h-full w-full rounded-xl" />
+    <Skeleton className="h-full w-full" />
   ) : (
     <>{children}</>
   );
@@ -373,10 +378,10 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
+    // dash-editorial: liga as regras do estilo editorial só nesta tela (eixos em mono, index.css).
+    <div className="dash-editorial px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
       <div className="mx-auto flex max-w-[1600px] flex-col gap-6 lg:gap-8">
-        <PageHeader
-          modulo="dashboard"
+        <CabecalhoEditorial
           titulo="Visão geral"
           descricao={
             <>
@@ -413,7 +418,7 @@ export default function DashboardPage() {
                   )
                 }
                 disabled={loading}
-                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-wait"
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center border border-white/[0.07] bg-white/[0.03] text-zinc-300 transition-colors duration-160 ease-editorial hover:bg-white/[0.06] hover:text-white disabled:cursor-wait"
                 title="Recarregar"
                 aria-label="Recarregar dashboard"
               >
@@ -449,53 +454,57 @@ export default function DashboardPage() {
           </Alert>
         )}
 
-        {/* ── KPIs do último mês ─────────────────────────────────────── */}
+        {/* ── KPIs do último mês (PILOTO do estilo editorial: faixa sem cards, FaixaKpis) ── */}
 
         {!ultimoMes && !loading ? (
           erro ? null : (
+            // Vazio: o mesmo aviso de antes, no painel arredondado das outras seções.
             <EmptyState
               label="Nenhum período calculado ainda."
               hint="Os indicadores aparecem aqui depois do primeiro cálculo mensal."
-              className={`${PANEL} py-12`}
+              className="rounded-xl border border-linha bg-panel py-12"
             />
           )
         ) : (
-          // Enquanto carrega, os cards já aparecem com sigla e nome; só o número vira esqueleto.
-          <GradeKpis titulo="Indicadores do último mês completo" carregando={!ultimoMes} atualizando={false} tres>
-            {KPI_CAMPOS.map(({ chave, sigla, Icon, accent }) => {
+          // Enquanto carrega, as células já aparecem com sigla e nome; só o número vira esqueleto.
+          // Ao trocar de ano, os números antigos ficam (esmaecidos) até chegarem os novos.
+          <FaixaKpis rotulo={rotuloDaFaixa(ultimoMes?.periodo)} carregando={!ultimoMes} atraso={20}
+            atualizando={loading && !!ultimoMes}>
+            {KPI_CAMPOS.map(({ chave, sigla, accent }, i) => {
               const valor = ultimoMes ? (ultimoMes[chave] as number) : 0;
               const anterior = mesAnterior?.[chave] as number | undefined;
               const delta = anterior === undefined ? null : valor - anterior;
 
               return (
-                <Kpi
+                <KpiFaixa
                   key={chave}
-                  icone={<Icon size={16} aria-hidden />}
+                  ordem={i}
                   sigla={sigla}
                   nome={GLOSSARIO[sigla].nome}
                   cor={accent}
+                  resultado={chave === "scg"}
                   carregando={!ultimoMes}
                   valor={<ValorKpi valor={valor} />}
                   detalhe={<Tendencia delta={delta} varLabel={mesAnterior?.periodo} />}
                 />
               );
             })}
-          </GradeKpis>
+          </FaixaKpis>
         )}
 
         {/* ── Gráfico principal + composição ────────────────────────── */}
 
-        <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <div className={`${ENTRADA} ${GRADE_DUPLA} xl:grid-cols-[minmax(0,1fr)_420px]`} style={atrasoDaEntrada(2)}>
           {/* Gráfico SCG mensal */}
 
-          <div className={`${PANEL} p-5 sm:p-7`}>
+          <div className={SECAO}>
             <SectionHeading
               title="SCG mensal"
               subtitle="Saldo consolidado da conta gráfica"
               right={
-                <span className="flex shrink-0 items-center gap-1.5 text-xs text-zinc-400">
+                <span className={`flex shrink-0 items-center gap-1.5 ${LEGENDA}`}>
                   <span
-                    className="h-2 w-2 rounded-full"
+                    className={MARCA_SERIE}
                     style={{ backgroundColor: COR_SCG }}
                   />
                   SCG
@@ -595,7 +604,7 @@ export default function DashboardPage() {
 
           {/* Composição do SCG com gráfico Donut */}
 
-          <div className={`${PANEL} p-5 sm:p-7`}>
+          <div className={SECAO}>
             <SectionHeading
               title="Composição do SCG"
               subtitle={`SCG = RPV + RET + RP — ${
@@ -665,7 +674,7 @@ export default function DashboardPage() {
                         innerRadius={88}
                         outerRadius={104}
                         paddingAngle={3}
-                        cornerRadius={4}
+                        cornerRadius={0}
                         startAngle={90}
                         endAngle={-270}
                         dataKey="value"
@@ -700,10 +709,9 @@ export default function DashboardPage() {
                         ]}
                         contentStyle={{
                           backgroundColor: "var(--chart-superficie)",
-                          border: "1px solid var(--chart-grade)",
-                          borderRadius: "10px",
-                          boxShadow:
-                            "0 8px 24px -8px rgba(0,0,0,0.35)",
+                          border: "1px solid var(--color-linha-forte)",
+                          borderRadius: 0,
+                          boxShadow: "none",
                           fontSize: "12px",
                         }}
                         itemStyle={{
@@ -717,12 +725,12 @@ export default function DashboardPage() {
                   {/* Total centralizado */}
 
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                    <span className={ROTULO_MONO}>
                       Total
                     </span>
 
                     <span
-                      className={`num mt-0.5 whitespace-nowrap text-[15px] font-bold ${
+                      className={`num mt-1 whitespace-nowrap font-display text-base font-extrabold ${
                         ultimoTrimestre.total < 0
                           ? "text-red-400"
                           : "text-white"
@@ -748,22 +756,22 @@ export default function DashboardPage() {
                     return (
                       <div
                         key={chave}
-                        className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3"
+                        className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 border-t border-linha py-3"
                       >
                         <div className="flex items-center gap-1.5">
                           <span
-                            className="h-2.5 w-2.5 rounded-full"
+                            className={MARCA_SERIE}
                             style={{
                               backgroundColor: stageColors[chave],
                             }}
                           />
 
-                          <span className="text-xs font-semibold tracking-wide text-zinc-400">
+                          <span className="font-rotulo text-xs font-medium text-zinc-300">
                             {chave.toUpperCase()}
                           </span>
                         </div>
 
-                        <span className="num text-[11px] text-zinc-500">
+                        <span className="num font-rotulo text-xs text-rotulo">
                           {pct.toFixed(0)}% do total
                         </span>
 
@@ -787,10 +795,10 @@ export default function DashboardPage() {
 
         {/* ── Gráficos secundários ─────────────────────────────────── */}
 
-        <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-2">
+        <div className={`${ENTRADA} ${GRADE_DUPLA} xl:grid-cols-2`} style={atrasoDaEntrada(3)}>
           {/* PMPV mensal */}
 
-          <div className={`${PANEL} p-5 sm:p-7`}>
+          <div className={SECAO}>
             <SectionHeading
               title="PMPV mensal"
               subtitle="Preço médio ponderado por volume (R$/m³)"
@@ -862,7 +870,7 @@ export default function DashboardPage() {
 
           {/* CGR vs CGF */}
 
-          <div className={`${PANEL} p-5 sm:p-7`}>
+          <div className={SECAO}>
             <SectionHeading
               title="CGR vs CGF por período"
               subtitle={`Comparativo por ${unidadeDe(agrupCgrCgf)}`}
@@ -873,10 +881,10 @@ export default function DashboardPage() {
                   onChange={setAgrupCgrCgf}
                   semTrimestres={trimestresCivis.length === 0}
                 />
-                <div className="flex items-center gap-3 text-xs text-zinc-400">
+                <div className={`flex items-center gap-3 ${LEGENDA}`}>
                   <span className="flex items-center gap-1.5">
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className={MARCA_SERIE}
                       style={{ backgroundColor: COR_CGR }}
                     />
                     CGR
@@ -884,7 +892,7 @@ export default function DashboardPage() {
 
                   <span className="flex items-center gap-1.5">
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className={MARCA_SERIE}
                       style={{ backgroundColor: COR_CGF }}
                     />
                     CGF
@@ -941,7 +949,7 @@ export default function DashboardPage() {
                       dataKey="cgr"
                       name={GLOSSARIO.CGR.nome}
                       fill={COR_CGR}
-                      radius={[3, 3, 0, 0]}
+                      radius={0}
                       maxBarSize={28}
                     />
 
@@ -949,7 +957,7 @@ export default function DashboardPage() {
                       dataKey="cgf"
                       name={GLOSSARIO.CGF.nome}
                       fill={COR_CGF}
-                      radius={[3, 3, 0, 0]}
+                      radius={0}
                       maxBarSize={28}
                     />
                   </BarChart>
@@ -962,6 +970,7 @@ export default function DashboardPage() {
         {/* ── Empresas, encargos RET e volumes ─────────────────────── */}
 
         <PaineisExtras
+          ordemDaEntrada={4}
           ano={ano === TODOS_OS_ANOS ? undefined : ano}
           trimestresCivis={trimestresCivis}
         />

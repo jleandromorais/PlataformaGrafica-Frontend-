@@ -130,25 +130,25 @@ export function ProvaRealRP({ periodo, estado, cardRef, aoMudar, className = "" 
 
             {/* Todas as notas do mês, para achar de onde vem cada valor (e as repetidas). */}
             <div>
-              <h3 className="text-[0.7rem] font-semibold uppercase tracking-wide text-zinc-400">Notas do mês</h3>
+              <h3 className="text-xs font-semibold text-zinc-400">Notas do mês</h3>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filtrar as notas">
                 {FILTROS.map((f) => (
                   <button key={f.chave} type="button" aria-pressed={filtro === f.chave} onClick={() => setFiltro(f.chave)}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
                       filtro === f.chave
                         ? "border-sky-500/40 bg-white/[0.08] text-sky-300"
-                        : "border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:border-white/[0.14] hover:text-zinc-200"}`}>
+                        : "border-linha bg-white/[0.02] text-zinc-400 hover:border-linha-forte hover:text-zinc-200"}`}>
                     {f.rotulo}
                   </button>
                 ))}
               </div>
               {/* Lista com rolagem própria (são cerca de 30 notas); focável pelo teclado. */}
               <div tabIndex={0} role="region" aria-label={`Notas de ${d.periodo}`}
-                className="mt-2 max-h-96 overflow-auto rounded-lg border border-white/[0.07] focus-visible:outline-2 focus-visible:outline-sky-400">
+                className="mt-2 max-h-96 overflow-auto rounded-lg border border-linha focus-visible:outline-2 focus-visible:outline-sky-400">
                 <table className="w-full min-w-[34rem] text-sm tabular-nums">
                   <caption className="sr-only">Notas de penalidade de {d.periodo}, do maior valor ao menor</caption>
                   <thead className="sticky top-0 bg-panel text-[0.7rem] text-zinc-400">
-                    <tr className="border-b border-white/[0.07]">
+                    <tr className="border-b border-linha">
                       <th scope="col" className="px-3 py-2 text-left font-semibold">Nota</th>
                       <th scope="col" className="px-2 py-2 text-left font-semibold">Tipo</th>
                       <th scope="col" className="px-2 py-2 text-left font-semibold">Lado</th>
@@ -156,7 +156,7 @@ export function ProvaRealRP({ periodo, estado, cardRef, aoMudar, className = "" 
                       <th scope="col" className="px-3 py-2 text-right font-semibold">Líquido</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.05]">
+                  <tbody className="divide-y divide-linha">
                     {itens.map((i, idx) => (
                       <tr key={`${i.arquivo}-${idx}`} className={i.repetida || i.possivel_duplicata || itemNaoLido(i) ? "bg-amber-400/[0.08]" : ""}>
                         <th scope="row" className="max-w-[16rem] px-3 py-2 text-left font-medium text-zinc-100" title={i.arquivo}>
@@ -178,7 +178,7 @@ export function ProvaRealRP({ periodo, estado, cardRef, aoMudar, className = "" 
                           )}
                         </th>
                         <td className="px-2 py-2">
-                          <span className={`rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold ${COR_TIPO[i.tipo] ?? "border-white/[0.1] bg-white/[0.04] text-zinc-400"}`}>
+                          <span className={`rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold ${COR_TIPO[i.tipo] ?? "border-linha-forte bg-white/[0.04] text-zinc-400"}`}>
                             {i.tipo === "OUTRA" ? "outra" : i.tipo}
                           </span>
                         </td>

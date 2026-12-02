@@ -22,7 +22,7 @@ import { linkDoCiclo } from "../../utils/periodoNaUrl";
 import { faixaDosMeses } from "../../utils/rotulos";
 import type { PVTrimestre } from "../../types";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "border border-linha bg-panel";
 const tarifa = (v: number) => num(v, 4);
 
 export function PVDoTrimestre({ pv, meses, mesesPR, carregando, onGravado }: {
@@ -78,7 +78,7 @@ export function PVDoTrimestre({ pv, meses, mesesPR, carregando, onGravado }: {
 
   return (
     <section aria-labelledby="pv-ciclo-titulo" className={`${PANEL} p-5 sm:p-6`}>
-      <h2 id="pv-ciclo-titulo" className="text-base font-semibold text-white"
+      <h2 id="pv-ciclo-titulo" className="font-display text-lg font-extrabold leading-6 tracking-[-0.01em] text-white"
         title={`PV = PMPV + PR do mesmo trimestre (${faixa}). Gravar repete o valor nos 3 meses, como o Excel Final lê.`}>PV — Preço de Venda de {faixaDosMeses(mesesPR)}</h2>
 
       {erro && <Alert variant="error" className="mt-4 whitespace-pre-line">{erro}</Alert>}
@@ -100,18 +100,18 @@ export function PVDoTrimestre({ pv, meses, mesesPR, carregando, onGravado }: {
             </Alert>
           )}
 
-          <dl className="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-3">
+          <dl className="grid gap-x-8 gap-y-1 border-t border-linha pt-4 text-sm sm:grid-cols-3">
             <Linha rotulo="PMPV (R$/m³)" valor={tarifa(pv.pmpv)} />
             <Linha rotulo="+ PR (R$/m³)" valor={tarifa(pv.pr)} />
-            <Linha rotulo="= PV (R$/m³)" valor={tarifa(pv.pv)} destaque="text-lg font-bold text-white" />
+            <Linha rotulo="= PV (R$/m³)" valor={tarifa(pv.pv)} destaque="font-display text-lg font-extrabold text-white" />
           </dl>
-          <p className={`mt-3 text-xs ${substitui ? "text-amber-300" : "text-zinc-500"}`}>PV {gravadoTxt}.</p>
+          <p className={`mt-3 font-rotulo text-xs ${substitui ? "text-amber-300" : "text-rotulo"}`}>PV {gravadoTxt}.</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button variant={gravado !== null && !substitui ? "ghost" : "solid"} ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
+            <Button variant={gravado !== null && !substitui ? "ghost" : "solid"} className="rounded-none!" ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
               {gravando ? "Gravando…" : gravado !== null && !substitui ? `Regravar o ${rotulo}` : `Gravar o ${rotulo}`}
             </Button>
-            <Link to={linkDoCiclo("/pv", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md")}>
+            <Link to={linkDoCiclo("/pv", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md", "rounded-none!")}>
               Ver a prova real e o histórico do PV
             </Link>
           </div>

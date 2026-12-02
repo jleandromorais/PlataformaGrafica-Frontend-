@@ -10,11 +10,11 @@ import { ComSiglas } from "../../components/ui/Sigla";
 import { Skeleton } from "../../components/ui/Skeleton";
 import type { AcaoDoBloco, BlocoProximoPasso, CasoDoBloco } from "./blocoProximoPasso";
 
-/** Borda da esquerda por situação: azul = faça isto; verde = pronto; vermelho = deu erro; cinza = espere. */
+/** Borda da esquerda por situação: azul principal = faça isto; verde = pronto; vermelho = deu erro; cinza = espere. */
 const BORDA: Record<CasoDoBloco, string> = {
   erro: "border-l-red-400", pronto: "border-l-emerald-400", bloqueado: "border-l-zinc-500",
-  aprovar: "border-l-amber-400", pasta: "border-l-sky-400", "pasta-de-novo": "border-l-amber-400", processar: "border-l-sky-400",
-  pmpv: "border-l-sky-400", scg: "border-l-amber-400", sr: "border-l-sky-400", "pr-pv": "border-l-sky-400",
+  aprovar: "border-l-amber-400", pasta: "border-l-primaria", "pasta-de-novo": "border-l-amber-400", processar: "border-l-primaria",
+  pmpv: "border-l-primaria", scg: "border-l-amber-400", sr: "border-l-primaria", "pr-pv": "border-l-primaria",
 };
 
 /** Só os casos de aviso levam texto: nos outros o título e o botão já dizem tudo. */
@@ -27,15 +27,15 @@ export function ProximoPassoBloco({ bloco, detalheDoErro, onAcao }: {
   detalheDoErro?: string | null;
   onAcao: (a: AcaoDoBloco) => void;
 }) {
-  const moldura = "rounded-xl border border-white/[0.07] border-l-4 bg-panel p-5 sm:p-6";
+  const moldura = "border border-linha border-l-2 bg-panel p-5 sm:p-6";
   if (!bloco) {
     return (
-      <section role="status" aria-label="Próximo passo" className={`${moldura} border-l-zinc-600`}>
+      <section role="status" aria-label="Próximo passo" className={`${moldura} border-l-linha-forte`}>
         <span className="sr-only">Vendo qual é o próximo passo…</span>
-        <Skeleton className="h-3 w-40" />
-        <Skeleton className="mt-3 h-6 w-2/3" />
-        <Skeleton className="mt-3 h-4 w-full max-w-xl" />
-        <Skeleton className="mt-5 h-11 w-56" />
+        <Skeleton className="h-3 w-40 rounded-none!" />
+        <Skeleton className="mt-3 h-6 w-2/3 rounded-none!" />
+        <Skeleton className="mt-3 h-4 w-full max-w-xl rounded-none!" />
+        <Skeleton className="mt-5 h-11 w-56 rounded-none!" />
       </section>
     );
   }
@@ -43,10 +43,10 @@ export function ProximoPassoBloco({ bloco, detalheDoErro, onAcao }: {
   return (
     <section id="proximo-passo" aria-labelledby="proximo-passo-titulo" role={bloco.caso === "erro" ? "alert" : undefined}
       className={`${moldura} ${BORDA[bloco.caso]}`}>
-      <p className="text-xs font-semibold text-zinc-400">
+      <p className="font-rotulo text-xs font-medium text-rotulo">
         Próximo passo{bloco.passo && <span className="tabular-nums"> · {bloco.passo.toLowerCase()}</span>}
       </p>
-      <h2 id="proximo-passo-titulo" className="mt-1 text-xl font-semibold text-white"><ComSiglas>{bloco.titulo}</ComSiglas></h2>
+      <h2 id="proximo-passo-titulo" className="mt-1.5 font-display text-xl font-extrabold leading-tight tracking-[-0.01em] text-white"><ComSiglas>{bloco.titulo}</ComSiglas></h2>
       {COM_TEXTO.includes(bloco.caso) && (
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-300"><ComSiglas>{bloco.texto}</ComSiglas></p>
       )}
@@ -55,11 +55,11 @@ export function ProximoPassoBloco({ bloco, detalheDoErro, onAcao }: {
       {acao && (
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
           {acao && (acao.tipo === "link" ? (
-            <Link to={acao.alvo} className={classesDoBotao("solid", "lg", "w-full sm:w-auto")}>
+            <Link to={acao.alvo} className={classesDoBotao("solid", "lg", "w-full rounded-none! sm:w-auto")}>
               {acao.rotulo}<ArrowRight size={16} aria-hidden />
             </Link>
           ) : (
-            <Button variant="solid" size="lg" className="w-full sm:w-auto" onClick={() => onAcao(acao)}>
+            <Button variant="solid" size="lg" className="w-full rounded-none! sm:w-auto" onClick={() => onAcao(acao)}>
               {acao.rotulo}<ArrowRight size={16} aria-hidden />
             </Button>
           ))}

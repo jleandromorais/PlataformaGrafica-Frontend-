@@ -23,7 +23,7 @@ import { linkDoCiclo } from "../../utils/periodoNaUrl";
 import { faixaDosMeses } from "../../utils/rotulos";
 import type { PRApuracao } from "../../types";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "border border-linha bg-panel";
 const tarifa = (v: number) => num(v, 4);
 const cor = (v: number) => (v > 0 ? "text-emerald-300" : v < 0 ? "text-red-300" : "text-zinc-300");
 
@@ -80,7 +80,7 @@ export function PRDoTrimestre({ apuracao, prSalvo, meses, mesesPR, carregando, o
 
   return (
     <section aria-labelledby="pr-ciclo-titulo" className={`${PANEL} p-5 sm:p-6`}>
-      <h2 id="pr-ciclo-titulo" className="text-base font-semibold text-white"
+      <h2 id="pr-ciclo-titulo" className="font-display text-lg font-extrabold leading-6 tracking-[-0.01em] text-white"
         title={`Usa o SCG e o SR gravados de ${faixaDosMeses(meses)} e o VP de ${faixa}, em 4 casas.`}>PR — Parcela de Recuperação de {faixaDosMeses(mesesPR)}</h2>
 
       {erro && <Alert variant="error" className="mt-4 whitespace-pre-line">{erro}</Alert>}
@@ -133,19 +133,19 @@ export function PRDoTrimestre({ apuracao, prSalvo, meses, mesesPR, carregando, o
             </table>
           </div>
 
-          <dl className="mt-4 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+          <dl className="mt-4 grid gap-x-8 gap-y-1 border-t border-linha pt-4 text-sm sm:grid-cols-2">
             <Linha rotulo="Saldo total a recuperar" valor={brl(apuracao.saldo_total)} destaque={cor(apuracao.saldo_total)} />
             <Linha rotulo={`÷ VP (${apuracao.meses_pr.map((p, i) => `${p.split("/")[0]} ${num(apuracao.vps[i])}`).join(" + ")})`} valor={`${num(apuracao.vp)} m³`} />
-            <Linha rotulo="PR (R$/m³)" valor={tarifa(apuracao.pr)} destaque={`text-lg font-bold ${cor(apuracao.pr)}`} />
+            <Linha rotulo="PR (R$/m³)" valor={tarifa(apuracao.pr)} destaque={`font-display text-lg font-extrabold ${cor(apuracao.pr)}`} />
             <Linha rotulo="PMPV → PV = PMPV + PR" valor={`${tarifa(apuracao.pmpv)} → ${tarifa(apuracao.pv)}`} />
           </dl>
-          <p className={`mt-3 text-xs ${substitui ? "text-amber-300" : "text-zinc-500"}`}>PR {gravadoTxt}.</p>
+          <p className={`mt-3 font-rotulo text-xs ${substitui ? "text-amber-300" : "text-rotulo"}`}>PR {gravadoTxt}.</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button variant="solid" ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
+            <Button variant="solid" className="rounded-none!" ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
               {gravando ? "Gravando…" : `Gravar o ${rotulo}`}
             </Button>
-            <Link to={linkDoCiclo("/pr", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md")}>
+            <Link to={linkDoCiclo("/pr", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md", "rounded-none!")}>
               Ver a conta e o histórico do PR
             </Link>
           </div>

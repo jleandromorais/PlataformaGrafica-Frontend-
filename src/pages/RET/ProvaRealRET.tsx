@@ -100,19 +100,19 @@ export function ProvaRealRET({ periodo, estado, cardRef, aoMudar, className = ""
                 <table className="w-full min-w-[30rem] text-sm tabular-nums">
                   <caption className="sr-only">Documentos de {d.periodo} por empresa e por tipo de encargo</caption>
                   <thead className="text-[0.7rem] text-zinc-400">
-                    <tr className="border-b border-white/[0.07]">
+                    <tr className="border-b border-linha">
                       <th scope="col" className="py-2 pr-3 text-left font-semibold">Empresa</th>
                       <th scope="col" className="px-2 py-2 text-left font-semibold">Encargo</th>
                       <th scope="col" className="px-2 py-2 text-right font-semibold">Documentos</th>
                       <th scope="col" className="py-2 pl-2 text-right font-semibold">Valor</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.05]">
+                  <tbody className="divide-y divide-linha">
                     {d.por_empresa.map((e) => (
                       <tr key={`${e.empresa}-${e.tipo_encargo}`}>
                         <th scope="row" className="py-2 pr-3 text-left font-medium text-zinc-100">{e.empresa}</th>
                         <td className="px-2 py-2">
-                          <span className={`rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold ${COR_TIPO[e.tipo_encargo] ?? "border-white/[0.1] bg-white/[0.04] text-zinc-400"}`}>{e.tipo_encargo}</span>
+                          <span className={`rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold ${COR_TIPO[e.tipo_encargo] ?? "border-linha-forte bg-white/[0.04] text-zinc-400"}`}>{e.tipo_encargo}</span>
                         </td>
                         <td className="px-2 py-2 text-right text-zinc-300">{num(e.qtd)}</td>
                         <td className="py-2 pl-2 text-right font-semibold text-zinc-100">{brl(e.valor)}</td>

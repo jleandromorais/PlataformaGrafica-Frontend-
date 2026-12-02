@@ -10,7 +10,7 @@ export interface TermoFormula {
 }
 
 /** Rótulo pequeno de cada bloco do card ("Termos", "Regras"). */
-const ROTULO = "text-[0.7rem] font-semibold uppercase tracking-wide text-vinho-mudo";
+const ROTULO = "text-xs font-semibold text-vinho-mudo";
 
 /** Card (vinho) com a fórmula da tela, para todas as telas da Conta Gráfica.
  *  - `formula`: a conta principal, em destaque (fonte monoespaçada, uma linha por parte);
@@ -54,7 +54,7 @@ export function CardFormula({
             // A mesma conta com os números do mês, separada por um filete.
             <div aria-busy={atualizando}
               className={`mt-3 whitespace-pre-wrap border-t border-vinho-borda pt-3 tabular-nums transition-opacity ${atualizando ? "opacity-50" : ""}`}>
-              {tituloAplicada && <p className="mb-1 font-sans text-[0.7rem] font-semibold uppercase tracking-wide text-vinho-mudo">{tituloAplicada}</p>}
+              {tituloAplicada && <p className="mb-1 font-sans text-xs font-semibold text-vinho-mudo">{tituloAplicada}</p>}
               {aplicada.map((linha, i) => <p key={i}>{linha}</p>)}
             </div>
           )}

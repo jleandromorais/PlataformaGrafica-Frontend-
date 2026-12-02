@@ -13,20 +13,20 @@ export function DetalheDoPMPV({ trimestres, cicloInicio }: { trimestres: Trimest
     <ul className="space-y-2.5">
       {trimestres.map((t) => (
         <li key={`${t.trimestre}-${t.ano}`} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="min-w-0 text-zinc-200">
-            {t.rotulo} <span className="text-xs text-zinc-500">(cobre {t.mesesCobertos.map(mesCurto).join(", ")})</span>
+          <span className="min-w-0 font-medium text-zinc-200">
+            {t.rotulo} <span className="font-rotulo text-xs text-rotulo">(cobre {t.mesesCobertos.map(mesCurto).join(", ")})</span>
           </span>
           <span className="flex flex-wrap gap-2">
             {t.valores.map((v) => (
-              <span key={v.mes} className={`rounded-md border px-2 py-1 text-xs tabular-nums ${
-                v.pmpv ? "border-emerald-400/20 text-zinc-200" : "border-white/[0.07] text-zinc-500"}`}>
+              <span key={v.mes} className={`border px-2.5 py-1 font-rotulo text-xs tabular-nums ${
+                v.pmpv ? "border-emerald-400/30 text-zinc-200" : "border-linha text-rotulo"}`}>
                 {mesCurto(v.mes)}: {v.pmpv ? num(v.pmpv, 4) : "falta"}
               </span>
             ))}
           </span>
           <Link to={linkDoPMPV(cicloInicio, t.mesesQueFaltam[0] ?? t.mesesCobertos[0])}
-            className={`inline-flex min-h-9 items-center rounded-lg px-1 text-sm font-medium ${
-              t.pronto ? "text-zinc-400 hover:text-white" : "text-sky-300 hover:text-sky-200"}`}>
+            className={`inline-flex min-h-9 items-center px-1 text-sm font-medium transition-colors duration-160 ease-editorial ${
+              t.pronto ? "text-rotulo hover:text-white" : "text-acento-texto hover:text-white"}`}>
             {t.pronto ? "Ver" : `Abrir o PMPV de ${rotuloCurtoDoTrimestre(t.trimestre)}`}
           </Link>
         </li>
