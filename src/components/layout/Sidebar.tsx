@@ -6,14 +6,15 @@ import { moduleColor } from "../../theme";
 import { useAuth } from "../../auth/AuthContext";
 import { numeroDoModulo, etapaDoModulo } from "../../utils/etapasDoCiclo";
 import { GRUPOS_DO_MENU, MODULOS } from "./modulos";
+import { LogoEquilibrium } from "../ui/LogoEquilibrium";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <img src="/equilibrium-simbolo.png" alt="" aria-hidden className={`shrink-0 ${compact ? "h-8 w-8" : "h-10 w-10"}`} />
+    <div className="flex items-center gap-3">
+      <LogoEquilibrium className={`shrink-0 text-white ${compact ? "h-6 w-auto" : "h-7 w-auto"}`} />
       <div className="flex flex-col">
-        <span className="text-[0.95rem] font-bold leading-tight text-white">
-          Equilibrium <span className="font-extrabold">ARPE</span>
+        <span className="font-display text-[0.95rem] font-extrabold leading-tight tracking-[-0.01em] text-white">
+          Equilibrium ARPE
         </span>
         {!compact && (
           <span className="mt-0.5 text-[0.68rem] leading-tight text-zinc-500">Conta Gráfica · Agência de Regulação de Pernambuco</span>
