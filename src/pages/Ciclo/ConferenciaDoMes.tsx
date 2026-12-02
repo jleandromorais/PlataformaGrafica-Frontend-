@@ -56,20 +56,22 @@ export function ConferenciaDoMes({ meses, versao }: {
   const alertas = etapas.filter((x) => x.fora_do_normal || x.empresas_faltando.length > 0).length;
 
   return (
-    <section aria-labelledby="conferencia-mes-titulo" className="mt-5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+    <section aria-labelledby="conferencia-mes-titulo" className="mt-5 border border-linha bg-white/[0.02] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="conferencia-mes-titulo" className="text-sm font-semibold text-white">Conferência do mês</h3>
-        <div role="group" aria-label="Mês da conferência" className="flex gap-1">
+        <h3 id="conferencia-mes-titulo" className="font-display text-base font-extrabold tracking-[-0.01em] text-white">Conferência do mês</h3>
+        <div role="group" aria-label="Mês da conferência" className="flex divide-x divide-linha border border-linha">
           {meses.map((m) => (
             <button key={m} type="button" aria-pressed={m === mes} onClick={() => setMes(m)}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
-                m === mes ? "border-sky-400/50 bg-sky-500/15 text-sky-100" : "border-white/[0.1] text-zinc-400 hover:text-white"}`}>
+              className={`relative px-3 py-1.5 font-rotulo text-xs font-medium transition-colors duration-160 ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+                m === mes
+                  ? "bg-white/[0.05] text-white before:absolute before:inset-x-0 before:bottom-0 before:h-0.5 before:bg-primaria"
+                  : "text-rotulo hover:bg-white/[0.03] hover:text-white"}`}>
               {m.split("/")[0]}
             </button>
           ))}
         </div>
       </div>
-      <p className="mt-1 text-xs text-zinc-500">
+      <p className="mt-1 font-rotulo text-xs text-rotulo">
         Compara {mes} com {atual?.dados?.periodo_anterior ?? "o mês anterior"}, antes de gravar. É só um aviso: não bloqueia nada. Marca variação acima de {num(limite)}% e empresa que mandou arquivo antes e não mandou agora.
       </p>
 

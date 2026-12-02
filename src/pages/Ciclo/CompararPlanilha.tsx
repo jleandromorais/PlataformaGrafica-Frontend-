@@ -29,8 +29,8 @@ import { resultadoDaConferencia, type ResultadoDaConferencia } from "./conferenc
 import { auditarMes, type AuditoriaDoMes } from "./auditoriaDoMes"; // a função que fala com o servidor
 import { GravarMes } from "./GravarMes"; // o passo final: gravar o mês depois de conferir
 import { ID_DECISAO_FALTANTES, mesJaGravado } from "./gravarDoMes";
-// Classes de estilo do "cartão" da seção (borda fina e fundo do painel), as mesmas do resto do Painel.
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+// Classes de estilo do "cartão" da seção (filete editorial e fundo do painel), as mesmas do resto do Painel.
+const PANEL = "border border-linha bg-panel";
 
 // Em que momento a seção está. Só um deles vale de cada vez:
 //   escolher     -> o usuário ainda está escolhendo planilha e mês

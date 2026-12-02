@@ -58,6 +58,7 @@ import { calcularProximoPasso, proximoDoBack, type ChavePasso, type DestinoBloqu
 import { alertaDoRP, valorDoRP } from "./rpDoMes";
 import { mudaTrimestre, trimestreSugerido } from "./trimestreSugerido";
 import { escolherPlanilha, planilhaDoTrimestre, type PlanilhaEscolhida } from "./planilhaDoTrimestre";
+import { useMudancasDaTrilha } from "./animacaoDaTrilha";
 
 // Estilo editorial (mesmos tokens do Dashboard em index.css): superfícies retas e filetes de 1px.
 const PANEL = "border border-linha bg-panel";
@@ -532,6 +533,9 @@ export default function CicloPage() {
 
   const passos = lista.filter((e) => e.chave !== "tarifa");
   const ativo = passoSelecionado(escolhido, proximo, passos.map((e) => e.chave));
+  // Animação da trilha só na MUDANÇA (de uma carga para a seguinte): o ✓ que acabou de ficar pronto e o selo "Próximo" que mudou.
+  const mudancas = useMudancasDaTrilha(dados, !carregando && !!dados,
+    { trimestre: meses[0], situacoes: Object.fromEntries(passos.map((e) => [e.chave, e.situacao])), proximo: proximo ?? null });
   // No estreito a trilha é uma faixa rolável: mantém o passo aberto à vista.
   const trilhaRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -639,15 +643,23 @@ export default function CicloPage() {
                     : "text-rotulo hover:bg-white/[0.03] hover:text-zinc-100"}`}>{t}</button>
             ))}
           </div>
-          <p className="font-rotulo text-xs text-rotulo lg:ml-auto">
-            Apura <b className="font-medium text-zinc-200">{rotuloDoPeriodo(meses, "civil")}</b> → PR e PV de{" "}
-            <b className="font-medium text-zinc-200">{rotuloDoPeriodo(mesesPR, "ciclo")}</b>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-rotulo text-xs text-rotulo lg:ml-auto">
+            <p>
+              Apura <b className="font-medium text-zinc-200">{rotuloDoPeriodo(meses, "civil")}</b> → PR e PV de{" "}
+              <b className="font-medium text-zinc-200">{rotuloDoPeriodo(mesesPR, "ciclo")}</b>
+            </p>
             {dados && !carregando && (
-              <span className="ml-2.5 border border-linha bg-white/[0.03] px-2 py-0.5 font-rotulo text-xs font-medium tabular-nums text-zinc-200">
+              <span className="inline-flex items-center gap-2 border border-linha bg-white/[0.03] px-2.5 py-1 font-rotulo text-xs font-medium tabular-nums text-zinc-200">
+                <span aria-hidden className="h-0.5 w-12 overflow-hidden bg-linha-forte">
+                  <span
+                    className="block h-full bg-primaria transition-[width] duration-300 ease-editorial"
+                    style={{ width: `${contaveis.length ? Math.round((prontas / contaveis.length) * 100) : 0}%` }}
+                  />
+                </span>
                 {textoDoAndamento(prontas, contaveis.length)}
               </span>
             )}
-          </p>
+          </div>
         </section>
 
         {/* Faixa do próximo passo e da aprovação: o que fazer agora, um botão. */}
@@ -673,21 +685,24 @@ export default function CicloPage() {
                   <li key={e.chave} className="min-w-[8.5rem] shrink-0 lg:min-w-0 lg:shrink">
                     <button type="button" onClick={() => { setEscolhido(e.chave); irParaSecao(idDoPasso(e.chave)); }} aria-current={aberto ? "step" : undefined}
                       title={bloqueio ? `Bloqueado: ${bloqueio.motivo}` : e.titulo}
-                      className={`relative flex h-full min-h-20 w-full flex-col items-start gap-1 px-3 py-3 text-left transition-colors duration-160 ease-editorial ${
+                      className={`trilha-passo relative flex h-full min-h-20 w-full flex-col items-start gap-1 border-t-2 px-3 py-3 text-left ${
                         aberto
-                          ? "bg-white/[0.04] text-white before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-primaria"
-                          : `${e.situacao === "ok" ? "before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-emerald-400/50" : ""} text-zinc-300 hover:bg-white/[0.03]`}`}>
+                          ? "border-t-primaria bg-white/[0.04] text-white"
+                          : `${e.situacao === "ok" ? "border-t-emerald-400/50" : "border-t-transparent"} text-zinc-300 hover:bg-white/[0.03]`}`}>
                       <span className="flex w-full items-center gap-2 font-rotulo text-xs tabular-nums text-rotulo">
                         {numPasso(numeroDaEtapa(e.chave))}
-                        {ICONE[e.situacao]}
+                        {/* key: o ícone remonta ao mudar de situação; a classe só vale para quem acabou de ficar pronto. */}
+                        <span key={e.situacao} className={`inline-flex ${mudancas.concluidosAgora.includes(e.chave) ? "animate-marca-check" : ""}`}>
+                          {ICONE[e.situacao]}
+                        </span>
                         {bloqueio && <Lock size={13} className="shrink-0 text-amber-300" aria-label="Bloqueado" />}
                         {ehProximo && (
-                          <span className="border border-primaria/40 bg-sky-500/15 px-1.5 py-0.5 font-rotulo text-[0.6875rem] font-medium text-sky-200">
+                          <span className={`border border-primaria/40 bg-sky-500/15 px-1.5 py-0.5 font-rotulo text-[0.6875rem] font-medium text-sky-200 ${mudancas.proximoMudou ? "animate-pulso-unico" : ""}`}>
                             Próximo<span className="sr-only"> (próximo passo)</span>
                           </span>
                         )}
                       </span>
-                      <span className="font-display text-sm font-extrabold tracking-[-0.01em]">{etapaDaChave(e.chave).sigla ?? e.titulo.split(" — ")[0]}</span>
+                      <span className="trilha-passo__sigla font-display text-sm font-extrabold tracking-[-0.01em]">{etapaDaChave(e.chave).sigla ?? e.titulo.split(" — ")[0]}</span>
                       <span className="font-rotulo text-xs text-rotulo">{SUBTITULO[e.chave]}</span>
                     </button>
                   </li>

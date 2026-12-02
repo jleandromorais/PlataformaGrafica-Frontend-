@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
+import { LogoEquilibrium } from "../../components/ui/LogoEquilibrium";
 
 /*
  * Moldura das telas de login e cadastro.
- * Uma marca só no topo (Equilibrium ARPE). A ARPE assina no rodapé, com o símbolo oficial
- * e o nome escrito em texto: o logo empilhado (public/arpe-logo*.png) ficava ilegível em
- * tamanho pequeno e competia com a marca do produto.
- * Os PNGs dos símbolos têm margem transparente; o object-cover recorta essa sobra para o
- * espaçamento seguir o desenho, não a caixa da imagem.
+ * Uma marca só no topo (Equilibrium ARPE, símbolo geométrico em SVG que acompanha o tema).
+ * A ARPE assina no rodapé, com o símbolo oficial e o nome escrito em texto: o logo empilhado
+ * (public/arpe-logo*.png) ficava ilegível em tamanho pequeno e competia com a marca do produto.
  */
 export function AuthShell({ titulo, subtitulo, children, rodape }: {
   titulo: string;
@@ -18,9 +17,9 @@ export function AuthShell({ titulo, subtitulo, children, rodape }: {
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-[26rem]">
         <header className="mb-8 flex flex-col items-center text-center">
-          <img src="/equilibrium-simbolo.png" alt="" aria-hidden className="h-16 w-24 object-cover" />
-          <p className="mt-4 text-2xl font-bold tracking-tight text-white">
-            Equilibrium <span className="font-extrabold">ARPE</span>
+          <LogoEquilibrium className="h-12 w-auto text-white" />
+          <p className="mt-4 font-display text-2xl font-extrabold tracking-[-0.02em] text-white">
+            Equilibrium ARPE
           </p>
           <p className="mt-1 text-sm text-zinc-500">Conta Gráfica do gás natural</p>
         </header>

@@ -5,17 +5,18 @@ import { useTema } from "../../utils/tema";
 import { useAuth } from "../../auth/AuthContext";
 import { numeroDoModulo, etapaDoModulo } from "../../utils/etapasDoCiclo";
 import { GRUPOS_DO_MENU, MODULOS } from "./modulos";
+import { LogoEquilibrium } from "../ui/LogoEquilibrium";
 
 /* Estilo "editorial técnico" (docs/specs/SPEC_VISUAL_EDITORIAL.md): filetes de 1px no lugar de
-   caixas, cantos retos, o azul principal como único destaque e uma curva de animação só. */
+   caixas, cantos arredondados, o azul principal como único destaque e uma curva de animação só. */
 
 /** "1" → "01", como a trilha do Painel do Ciclo. */
 const doisDigitos = (n: number) => String(n).padStart(2, "0");
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <img src="/equilibrium-simbolo.png" alt="" aria-hidden className={`shrink-0 ${compact ? "h-8 w-8" : "h-10 w-10"}`} />
+    <div className="flex items-center gap-3">
+      <LogoEquilibrium className={`shrink-0 text-white ${compact ? "h-6 w-auto" : "h-7 w-auto"}`} />
       <div className="flex flex-col">
         <span className="font-display text-[0.98rem] font-extrabold leading-tight tracking-[-0.01em] text-white">
           Equilibrium ARPE

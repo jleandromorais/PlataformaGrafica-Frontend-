@@ -37,7 +37,7 @@ export function DivergenciaSCG({ meses, cicloInicio, versao }: { meses: string[]
     return (
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Alert variant="error" className="min-w-0 flex-1">{erro}</Alert>
-        <Button variant="ghost" size="sm" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>
+        <Button variant="ghost" size="sm" className="rounded-none!" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>
       </div>
     );
   }
@@ -45,8 +45,8 @@ export function DivergenciaSCG({ meses, cicloInicio, versao }: { meses: string[]
     return (
       <div role="status" className="mt-3 space-y-2">
         <span className="sr-only">Comparando o SCG gravado com os módulos…</span>
-        <Skeleton className="h-4 w-3/5" />
-        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-4 w-3/5 rounded-none!" />
+        <Skeleton className="h-16 w-full rounded-none!" />
       </div>
     );
   }
@@ -54,7 +54,7 @@ export function DivergenciaSCG({ meses, cicloInicio, versao }: { meses: string[]
   return (
     <div className="mt-3 space-y-3">
       {dados.map((c) => (
-        <div key={c.periodo} className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] p-3">
+        <div key={c.periodo} className="border border-amber-400/30 border-l-2 border-l-amber-400 bg-amber-400/[0.06] p-3.5">
           <p className="flex items-start gap-2 text-sm font-semibold text-amber-200">
             <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden />
             {c.periodo.split("/")[0]}: o SCG gravado não bate com a soma dos módulos

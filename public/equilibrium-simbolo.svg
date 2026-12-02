@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .elo-neutro { stroke: #102759; }
+    @media (prefers-color-scheme: dark) {
+      .elo-neutro { stroke: #f4f6fa; }
+    }
+  </style>
+  <g transform="translate(0, 10)">
+    <path
+      class="elo-neutro"
+      d="M 36 19 L 39 22 L 23 38 L 7 22 L 23 6 L 28 11"
+      stroke-width="5.6"
+      stroke-linecap="butt"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 36 33 L 41 38 L 57 22 L 41 6 L 25 22 L 28 25"
+      stroke="#0485f7"
+      stroke-width="5.6"
+      stroke-linecap="butt"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>
