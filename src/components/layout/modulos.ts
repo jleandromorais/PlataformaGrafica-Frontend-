@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Calculator, BarChart2, FileSearch,
   FileText, Zap, TrendingUp, DollarSign, PieChart, Activity, Layers, FileSpreadsheet,
-  Route, BookOpen, type LucideIcon,
+  Route, BookOpen, FolderKanban, type LucideIcon,
 } from "lucide-react";
 import { GLOSSARIO, type Sigla } from "../../utils/glossario";
 import { ROTA_INICIAL, ROTA_VISAO_GERAL } from "../../router/rotas";
@@ -51,6 +51,8 @@ export const MODULOS = {
     "Consulte o PV gravado de cada trimestre e a prova real. Para gravar o PV, use o Painel do Ciclo."),
   excel: m("excel", rotaDaEtapa("entregas"), FileSpreadsheet, "Excel Final Consolidado", undefined,
     "A planilha consolidada da Conta Gráfica (Módulo 9), com todos os módulos e todos os anos gravados."),
+  projetos: m("projetos", "/projetos", FolderKanban, "Projetos", undefined,
+    "Painéis Power BI feitos pela equipe. Baixe o arquivo e abra no Power BI Desktop."),
 } satisfies Record<string, Modulo>;
 
 export type ChaveModulo = keyof typeof MODULOS;
@@ -60,5 +62,5 @@ export type ChaveModulo = keyof typeof MODULOS;
 export const GRUPOS_DO_MENU: { titulo?: string; itens: ChaveModulo[] }[] = [
   { titulo: "Início", itens: ["ciclo", "comofunciona"] },
   { titulo: "Passos do trimestre", itens: ETAPAS_NUMERADAS.map((x) => x.modulo!) },
-  { titulo: "Consulta e entrega", itens: ["dashboard", etapaDaChave("rpv").modulo!, etapaDaChave("entregas").modulo!] },
+  { titulo: "Consulta e entrega", itens: ["dashboard", etapaDaChave("rpv").modulo!, etapaDaChave("entregas").modulo!, "projetos"] },
 ];
