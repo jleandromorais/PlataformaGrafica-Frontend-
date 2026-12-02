@@ -520,3 +520,25 @@ export const conferirPlanilha = (planilha: File, meses: string[]) => {
     .post<ConferirPlanilhaResponse>("/auditoria/planilha/conferir", form, { headers: { "Content-Type": "multipart/form-data" } })
     .then((r) => r.data);
 };
+
+// ─── PROJETOS (painéis Power BI) ─────────────────────────────────────────────
+export interface Projeto {
+  id: string;
+  titulo: string;
+  descricao: string;
+  tecnologias: string[];
+  /** Mês em que o painel foi feito, ex.: "Out/2026". */
+  data: string;
+  nome_arquivo: string;
+  /** False quando o arquivo ainda não foi colocado no servidor. */
+  disponivel: boolean;
+  tamanho_bytes: number | null;
+}
+
+/** Os painéis Power BI da equipe, com o que já pode ser baixado. */
+export const getProjetos = () => api.get<Projeto[]>("/projetos").then((r) => r.data);
+
+/** Arquivo do painel (.pbix ou .zip do projeto .pbip), só para quem está logado. */
+export const baixarArquivoProjeto = (id: string) =>
+  api.get<Blob>(`/projetos/${encodeURIComponent(id)}/arquivo`, { responseType: "blob", timeout: 5 * 60 * 1000 })
+    .then((r) => r.data);

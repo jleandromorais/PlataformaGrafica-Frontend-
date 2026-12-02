@@ -16,6 +16,7 @@ import RPVPage from "../pages/RPV";
 import SCGPage from "../pages/SCG";
 import SRPage from "../pages/SR";
 import ExcelFinalPage from "../pages/ExcelFinal";
+import ProjetosPage from "../pages/Projetos";
 import CicloPage from "../pages/Ciclo";
 import ComoFuncionaPage from "../pages/ComoFunciona";
 
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
       { path: "scg",        element: <SCGPage /> },
       { path: "sr",         element: <SRPage /> },
       { path: "excel-final", element: <ExcelFinalPage /> },
+      { path: "projetos",   element: <ProjetosPage /> },
       { path: "ciclo",      element: <CicloPage /> },
     ],
   },

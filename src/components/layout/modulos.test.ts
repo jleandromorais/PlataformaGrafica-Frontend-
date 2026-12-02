@@ -25,7 +25,7 @@ describe("menu e rotas", () => {
     expect(GRUPOS_DO_MENU.map((g) => g.titulo)).toEqual(["Início", "Passos do trimestre", "Consulta e entrega"]);
     expect(GRUPOS_DO_MENU[0].itens).toEqual(["ciclo", "comofunciona"]);
     expect(GRUPOS_DO_MENU[1].itens).toEqual(["pmpv", "auditoria", "cgf", "ret", "conciliacao", "scg", "sr", "pr", "pv"]);
-    expect(GRUPOS_DO_MENU[2].itens).toEqual(["dashboard", "rpv", "excel"]);
+    expect(GRUPOS_DO_MENU[2].itens).toEqual(["dashboard", "rpv", "excel", "projetos"]);
   });
 });
 

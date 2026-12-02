@@ -80,11 +80,12 @@ describe("consistência com o menu e os módulos", () => {
     }
   });
 
-  it("RPV e Excel Final estão em 'Consulta e entrega', sem número de passo", () => {
+  it("RPV, Excel Final e Projetos estão em 'Consulta e entrega', sem número de passo", () => {
     const consulta = GRUPOS_DO_MENU.find((g) => g.titulo === "Consulta e entrega")!.itens;
-    expect(consulta).toEqual(["dashboard", "rpv", "excel"]);
+    expect(consulta).toEqual(["dashboard", "rpv", "excel", "projetos"]);
     expect(numeroDoModulo("rpv")).toBeNull();
     expect(numeroDoModulo("excel")).toBeNull();
+    expect(numeroDoModulo("projetos")).toBeNull();
   });
 });
 
