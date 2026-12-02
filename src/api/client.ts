@@ -43,6 +43,15 @@ function textoValidacao(itens: unknown[]): string {
  * os detalhes recolhidos em "Detalhes técnicos" (para mandar ao suporte). */
 export const SEPARADOR_DETALHE = "\n\u2063";
 
+/** Nome do erro de prazo esgotado (pasta ou arquivo que o navegador n\u00e3o terminou de ler). */
+export const NOME_PRAZO_ESGOTADO = "PrazoEsgotado";
+
+/** Para `.catch`: s\u00f3 "n\u00e3o existe" (404) vira `padrao`; rede fora, 500 etc. continuam como erro. */
+export const vazioSe404 = <T,>(padrao: T) => (erro: unknown): T => {
+  if (axios.isAxiosError(erro) && erro.response?.status === 404) return padrao;
+  throw erro;
+};
+
 /** Detalhe técnico curto: "HTTP 422 · POST /pmpv/importar-memoria". */
 function linhaTecnica(erro: { config?: { method?: string; url?: string } }, status?: number): string {
   const metodo = (erro.config?.method ?? "").toUpperCase();
@@ -74,6 +83,8 @@ export function motivoDoNavegador(erro: unknown): { motivo: string; tecnico: str
   if (!(erro instanceof Error) && !(typeof DOMException !== "undefined" && erro instanceof DOMException)) return null;
   const { name, message } = erro as Error;
   const tecnico = `erro no navegador · ${name}${message ? `: ${message}` : ""}`;
+  // Prazo esgotado ao ler pasta/arquivo (utils/pasta.ts): a própria mensagem já diz o que fazer.
+  if (name === NOME_PRAZO_ESGOTADO) return { motivo: message, tecnico };
   if (name === "NotFoundError" || name === "NotReadableError") {
     return {
       motivo: "não consegui abrir um arquivo da pasta no seu computador. Ele pode ter sido movido, renomeado ou alterado "
@@ -122,7 +133,13 @@ export function mensagemDeErro(erro: unknown, padrao: string): string {
 
 api.interceptors.response.use(
   (res) => res,
-  (err) => {
+  async (err) => {
+    // Downloads (Word, NT, Excel) pedem `blob`: o erro JSON do back chega dentro do Blob e o
+    // motivo/código se perdiam. Lê o texto e devolve como objeto, igual às outras rotas.
+    const dados = err.response?.data;
+    if (typeof Blob !== "undefined" && dados instanceof Blob && dados.type.includes("json")) {
+      try { err.response.data = JSON.parse(await dados.text()); } catch { /* mantém o Blob */ }
+    }
     console.error("[API Error]", err.config?.method?.toUpperCase(), err.config?.url, err.response?.status, err.response?.data ?? err.message);
     return Promise.reject(err);
   }

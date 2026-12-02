@@ -21,7 +21,7 @@ import { avisarAtencao, avisarErro, avisarSucesso } from "../../components/ui/av
 import { faixaDosMeses } from "../../utils/rotulos";
 import { AFETADOS_DOS_MODULOS, textoDepoisDeGravar } from "../../utils/confirmarGravacao";
 import { Alert } from "../../components/ui/Alert";
-import { mensagemDeErro } from "../../api/client";
+import { mensagemDeErro, vazioSe404 } from "../../api/client";
 import { brl, num } from "../../utils/format";
 import { COLUNAS_PADRAO_CGF } from "../../utils/cgfColunas";
 import { linkDoCiclo } from "../../utils/periodoNaUrl";
@@ -232,7 +232,8 @@ export function ProcessarTrimestre({
       };
     }
     if (c.etapa === "cgf") {
-      const pmpv = (await getPMPVMensal(c.periodo).catch(() => ({ pmpv: 0 }))).pmpv || 0;
+      // Só "não existe" (404) é falta de PMPV; rede fora ou erro do servidor aparece como erro da etapa.
+      const pmpv = (await getPMPVMensal(c.periodo).catch(vazioSe404({ pmpv: 0 }))).pmpv || 0;
       if (!pmpv) return { estado: "bloqueada", motivo: `Falta o PMPV de ${c.periodo}: salve o PMPV do trimestre antes.` };
       const r = await processarCGF((await abrir(c, (_, f) => f.name)).map((x) => x.arquivo), COLUNAS_PADRAO_CGF);
       const erros = (r.problemas ?? []).filter((p) => p.gravidade === "erro");
