@@ -17,7 +17,7 @@ import { faixaDosMeses } from "../../utils/rotulos";
 import { lerPRDigitado, motivoDoPRValido, problemaDoPRDigitado, textoDoPRManual } from "../../utils/prManual";
 import type { SROrigemPR } from "../../types";
 
-const CAMPO = "mt-1 w-full rounded-md border border-white/[0.12] bg-black/20 px-2 py-1 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus-visible:border-sky-300";
+const CAMPO = "mt-1 w-full rounded-md border border-linha-forte bg-black/20 px-2 py-1 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus-visible:border-sky-300";
 
 export interface PRDoMes {
   pr: number;

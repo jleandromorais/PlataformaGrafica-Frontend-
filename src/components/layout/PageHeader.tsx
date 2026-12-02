@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Route, Sigma } from "lucide-react";
-import { moduleColor } from "../../theme";
 import { etapaDoModulo, rotuloDaEtapa } from "../../utils/etapasDoCiclo";
 import { linkDoPainel } from "../../utils/periodos";
 import { classesDoBotao } from "../ui/estilosBotao";
@@ -23,10 +22,11 @@ interface Props {
 }
 
 /** Cabeçalho único das telas: o que é, o que fazer aqui e, nas etapas do ciclo, em que passo
- * estamos ("Passo 4 de 9", da lista única) e o botão que leva ao Painel do Ciclo, no mesmo trimestre. */
+ * estamos ("Passo 4 de 9", da lista única) e o botão que leva ao Painel do Ciclo, no mesmo trimestre.
+ * Estilo editorial (docs/specs/SPEC_VISUAL_EDITORIAL.md): título em Archivo, sem o quadradinho do
+ * ícone (era só enfeite, com uma cor por módulo) e um filete de 1px separando o cabeçalho da tela. */
 export function PageHeader({ modulo, titulo, descricao, formula, acoes, gravarNoPainel }: Props) {
   const mod = MODULOS[modulo];
-  const Icon = mod.icon;
   const nome = titulo ?? (mod.sigla ? `${mod.sigla} — ${mod.nome}` : mod.nome);
   const etapa = etapaDoModulo(modulo);
   const [params] = useSearchParams();
@@ -34,14 +34,11 @@ export function PageHeader({ modulo, titulo, descricao, formula, acoes, gravarNo
   const texto = descricao ?? mod.proposito;
 
   return (
-    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-      <div className="flex min-w-0 max-w-3xl flex-1 basis-[26rem] items-start gap-3.5">
-        <span className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] ring-1 ring-white/[0.07] ${moduleColor[modulo]}`}>
-          <Icon size={18} />
-        </span>
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-linha pb-6">
+      <div className="flex min-w-0 max-w-3xl flex-1 basis-[26rem] items-start">
         <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">{nome}</h1>
-          {texto && <p className="mt-1 text-[0.95rem] leading-relaxed text-zinc-300">{typeof texto === "string" ? <ComSiglas>{texto}</ComSiglas> : texto}</p>}
+          <h1 className="text-balance font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-3xl">{nome}</h1>
+          {texto && <p className="mt-2 text-[0.95rem] leading-relaxed text-zinc-300">{typeof texto === "string" ? <ComSiglas>{texto}</ComSiglas> : texto}</p>}
           {formula && (
             <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-500">
               <Sigma size={13} className="mt-[0.15rem] shrink-0 text-zinc-600" aria-hidden />
@@ -56,7 +53,7 @@ export function PageHeader({ modulo, titulo, descricao, formula, acoes, gravarNo
           {acoes}
           {etapa && (
             <nav aria-label="Lugar no ciclo" className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-sky-500/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-sky-200">
+              <span className="rounded-md border border-linha-forte px-2.5 py-1 font-rotulo text-xs tabular-nums text-acento-texto">
                 {rotuloDaEtapa(etapa.chave)}
               </span>
               <Link to={gravarNoPainel ?? painel} className={classesDoBotao(etapa.gravaNoPainel || gravarNoPainel ? "primary" : "ghost", "md")}>

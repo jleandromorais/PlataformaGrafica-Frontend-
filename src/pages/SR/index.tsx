@@ -27,7 +27,7 @@ import { PRManualDoMes } from "./PRManualDoMes";
 import { chaveDoPRDoMes, mesesDaChave, primeiroMesDaChave } from "../../utils/prManual";
 import { rotuloDoTrimestre, trimestreDoFormulario } from "./estadoProva";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 // SR segue o trimestre civil (Jan–Mar …), não o do PMPV/PR (Nov–Jan …).
 const TRIMESTRES = ["Jan a Mar", "Abr a Jun", "Jul a Set", "Out a Dez"];
@@ -370,7 +370,7 @@ export default function SRPage() {
                   <th className="sticky right-0 bg-panel shadow-[-8px_0_8px_-8px_rgba(16,39,89,0.18)] px-3 py-3 text-right font-semibold">SR do mês</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {/* Carregando: uma linha de esqueleto por mês; os campos voltam quando os dados chegam. */}
                 {carregando && <LinhasEsqueleto colunas={8} linhas={linhas.length} altura="h-8" texto="Carregando o trimestre…" />}
                 {!carregando && linhas.map((l) => {
@@ -417,7 +417,7 @@ export default function SRPage() {
                   );
                 })}
               </tbody>
-              <tfoot className="border-t border-white/[0.1] bg-white/[0.02]">
+              <tfoot className="border-t border-linha-forte bg-white/[0.02]">
                 <tr>
                   <td colSpan={7} className="px-4 py-3 text-right text-sm font-semibold text-zinc-400">
                     SR do trimestre
@@ -429,7 +429,7 @@ export default function SRPage() {
               </tfoot>
             </table>
           </div>
-          <p className="border-t border-white/[0.05] px-4 py-3 text-xs text-zinc-500">
+          <p className="border-t border-linha px-4 py-3 text-xs text-zinc-500">
             SR do mês = (VP − VF) × PR × (1 + SELIC) + SR trim. anterior. SELIC em % acumulada do mês até o fim do trimestre.
             PR = Parcela de Recuperação: (SCG com SELIC + SR com SELIC do trimestre apurado) ÷ VP do trimestre do PR.{" "}
             {selic.estado === "buscando" && "Buscando a SELIC no Banco Central…"}
@@ -483,7 +483,7 @@ export default function SRPage() {
         </div>
 
         <section className={`${PANEL} overflow-hidden`}>
-          <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+          <div className="border-b border-linha px-5 py-4 sm:px-6">
             <h2 className="text-base font-semibold text-white">SR gravado por trimestre</h2>
             <p className="mt-0.5 text-xs text-zinc-500">Clique num trimestre para ver a prova real dele. O formulário de cima não muda.</p>
           </div>
@@ -497,7 +497,7 @@ export default function SRPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {!historicoCarregado && <LinhasEsqueleto colunas={4} texto="Carregando o histórico…" />}
                 {pag.itensDaPagina.map((h) => {
                   const ativo = h.trimestre === aberto;
