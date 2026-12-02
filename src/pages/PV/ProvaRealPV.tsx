@@ -80,19 +80,19 @@ export function ProvaRealPV({ chave, estado, cardRef, onUsarNoFormulario, classN
 
             {/* O gravado ao lado do que os módulos PMPV e PR dão hoje. */}
             <div>
-              <h3 className="text-[0.7rem] font-semibold uppercase tracking-wide text-zinc-400">2. Ainda bate com os módulos hoje?</h3>
-              <div className="mt-2 overflow-x-auto rounded-lg border border-white/[0.07] bg-white/[0.02]">
+              <h3 className="text-xs font-semibold text-zinc-400">2. Ainda bate com os módulos hoje?</h3>
+              <div className="mt-2 overflow-x-auto rounded-lg border border-linha bg-white/[0.02]">
                 <table className="w-full min-w-[28rem] text-sm tabular-nums">
                   <caption className="sr-only">PMPV, PR e PV gravados ao lado dos valores atuais dos módulos</caption>
                   <thead className="text-[0.7rem] text-zinc-400">
-                    <tr className="border-b border-white/[0.07]">
+                    <tr className="border-b border-linha">
                       <th scope="col" className="px-4 py-2 text-left font-semibold">Valor</th>
                       <th scope="col" className="px-4 py-2 text-right font-semibold">Gravado no PV</th>
                       <th scope="col" className="px-4 py-2 text-right font-semibold">Hoje nos módulos</th>
                       <th scope="col" className="px-4 py-2 text-right font-semibold">Situação</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.05]">
+                  <tbody className="divide-y divide-linha">
                     <LinhaAtual rotulo="PMPV" gravado={d.pmpv_gravado} atual={d.pmpv_atual} confere={d.pmpv_confere} />
                     <LinhaAtual rotulo="PR" gravado={d.pr_gravado} atual={d.pr_atual} confere={d.pr_confere} />
                     <tr>

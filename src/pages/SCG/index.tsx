@@ -28,7 +28,7 @@ import { KpisSCG } from "./KpisSCG";
 import { ProvaRealSCG } from "./ProvaRealSCG";
 import { Button } from "../../components/ui/Button";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const TOLERANCIA = 0.01; // diferenças de centavo por arredondamento não contam
 
 /** Busca da prova real: a chave é "Fev/2026#versão" (a versão sobe ao salvar, para buscar de novo).
@@ -52,7 +52,7 @@ function Escolha({ opcoes, valor, onChange, rotulo }: {
   opcoes: { id: Fonte; texto: string }[]; valor: Fonte; onChange: (f: Fonte) => void; rotulo: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={rotulo} className="inline-flex rounded-lg border border-white/[0.07] bg-white/[0.02] p-0.5">
+    <div role="radiogroup" aria-label={rotulo} className="inline-flex rounded-lg border border-linha bg-white/[0.02] p-0.5">
       {opcoes.map((o) => (
         <button
           key={o.id} type="button" role="radio" aria-checked={valor === o.id} onClick={() => onChange(o.id)}
@@ -279,7 +279,7 @@ export default function SCGPage() {
         </div>
 
         <section className={`${PANEL} overflow-hidden ${carregando ? "opacity-60" : ""}`}>
-          <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+          <div className="border-b border-linha px-5 py-4 sm:px-6">
             <h2 className="text-base font-semibold text-white">Valores de {periodo}</h2>
             <p className="mt-0.5 text-sm text-zinc-400">
               "Dos módulos" é a soma dos itens de Auditoria e Conciliação. "Gravado" é o que está na consolidação.
@@ -296,7 +296,7 @@ export default function SCGPage() {
                   <th className="px-5 py-3 text-right font-semibold">Será gravado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {CAMPOS.map(({ chave, nome, origem }) => {
                   const diverge = !!comp?.gravado && difere(comp.modulos[chave], comp.gravado[chave]);
                   const opcoes: { id: Fonte; texto: string }[] = !comp?.gravado
@@ -328,7 +328,7 @@ export default function SCGPage() {
                             onChange={(e) => setManual({ ...manual, [chave]: e.target.value })}
                             aria-invalid={escolhido === null}
                             className={`w-44 rounded-lg border bg-white/[0.03] px-3 py-1.5 text-right text-sm text-zinc-100 tabular-nums ${
-                              escolhido === null ? "border-red-500/50" : "border-white/[0.07]"
+                              escolhido === null ? "border-red-500/50" : "border-linha"
                             }`}
                           />
                         ) : carregando ? (
@@ -359,7 +359,7 @@ export default function SCGPage() {
               </tbody>
             </table>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linha px-5 py-4 sm:px-6">
             <p className="text-sm text-zinc-400">
               {!comp ? "" : !alterado ? (
                 <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-400" /> Nada a gravar: o escolhido é igual ao gravado.</span>
@@ -383,7 +383,7 @@ export default function SCGPage() {
         </section>
 
         <section className={`${PANEL} overflow-hidden`}>
-          <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+          <div className="border-b border-linha px-5 py-4 sm:px-6">
             <h2 className="text-base font-semibold text-white">Histórico gravado</h2>
             <p className="mt-0.5 text-sm text-zinc-400">
               <AlertTriangle size={12} className="mr-1 inline text-amber-300" />marca os meses em que os módulos e o gravado não batem. Clique num mês para ver a prova real e abri-lo no formulário.
@@ -412,7 +412,7 @@ export default function SCGPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {!historicoCarregado && <LinhasEsqueleto colunas={7} texto="Carregando o histórico…" />}
                 {pag.itensDaPagina.map((h) => {
                   const ativo = h.periodo === periodo;

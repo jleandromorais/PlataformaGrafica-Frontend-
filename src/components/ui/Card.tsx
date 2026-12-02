@@ -10,11 +10,11 @@ interface CardProps {
 
 export function Card({ title, subtitle, children, className = "", accent }: CardProps) {
   return (
-    <div className={`rounded-xl border border-white/[0.07] bg-panel overflow-hidden ${className}`}>
+    <div className={`rounded-xl border border-linha bg-panel overflow-hidden ${className}`}>
       {accent && <div className={`h-1 ${accent}`} />}
       {(title || subtitle) && (
-        <div className="px-6 py-4 border-b border-white/[0.07]">
-          {title && <h3 className="text-base font-semibold text-white">{title}</h3>}
+        <div className="px-6 py-4 border-b border-linha">
+          {title && <h3 className="font-display text-lg font-extrabold tracking-[-0.01em] text-white">{title}</h3>}
           {subtitle && <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>}
         </div>
       )}

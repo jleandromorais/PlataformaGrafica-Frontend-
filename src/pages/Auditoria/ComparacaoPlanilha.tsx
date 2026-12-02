@@ -99,7 +99,7 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
       </p>
 
       {/* Resumo em linguagem simples: o veredito e as causas. Os detalhes vêm abaixo. */}
-      <div className={`mt-4 rounded-xl border p-3 text-sm ${resumo.confere ? "border-emerald-400/20 bg-emerald-400/[0.04]" : "border-white/[0.08] bg-white/[0.03]"}`}>
+      <div className={`mt-4 rounded-lg border p-3 text-sm ${resumo.confere ? "border-emerald-400/20 bg-emerald-400/[0.04]" : "border-linha bg-white/[0.03]"}`}>
         {resumo.confere || divergeTotal
           ? <Conferencia confere={resumo.confere} quebrar className="font-semibold">{resumo.frase}</Conferencia>
           : (
@@ -136,7 +136,7 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
                 <th className="pb-2 text-right font-medium">Diferença (notas − planilha)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-linha">
               <tr>
                 <td className="py-2 text-zinc-300">Auditoria (notas lidas)</td>
                 <td className="py-2 text-right font-semibold tabular-nums text-zinc-100">{brl(aud)}</td>
@@ -187,14 +187,14 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
               return secao && v > 0 ? (
                 <button key={r} type="button" onClick={() => irPara(secao)}
                   aria-label={`${r}: ${v}. Mostrar quais`}
-                  className={`card-hover rounded-xl border border-white/[0.05] bg-white/[0.015] py-3 transition focus-visible:outline-2 focus-visible:outline-offset-2 ${secao === "batem"
+                  className={`kpi-faixa relative overflow-hidden rounded-xl border border-linha bg-white/[0.015] py-3 transition focus-visible:outline-2 focus-visible:outline-offset-2 ${secao === "batem"
                     ? "hover:border-emerald-300/40 hover:bg-emerald-300/[0.04] focus-visible:outline-emerald-300"
                     : "hover:border-amber-300/40 hover:bg-amber-300/[0.04] focus-visible:outline-amber-300"}`}>
                   {conteudo}
                   <span className={`mt-0.5 block text-[0.65rem] font-medium ${secao === "batem" ? "text-emerald-200/80" : "text-amber-200/80"}`}>ver quais ↓</span>
                 </button>
               ) : (
-                <div key={r} className="card-hover rounded-xl border border-white/[0.05] bg-white/[0.015] py-3">{conteudo}</div>
+                <div key={r} className="kpi-faixa relative overflow-hidden rounded-xl border border-linha bg-white/[0.015] py-3">{conteudo}</div>
               );
             })}
         </div>
@@ -208,7 +208,7 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
           <p className="mt-1 text-xs text-zinc-400">O CGR é o mesmo nos dois lados. Confira no PDF se é a mesma nota; se for, não falta nada.</p>
           <ul className="mt-2 max-h-72 space-y-2 overflow-y-auto text-xs">
             {pareamento.pares.map((p, i) => (
-              <li key={i} className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 font-mono text-zinc-400">
+              <li key={i} className="rounded-lg border border-linha bg-white/[0.02] px-3 py-2 font-mono text-zinc-400">
                 <span className="block"><span className="font-sans text-zinc-500">Nos arquivos: </span>{textoDaNota(p.auditoria)}</span>
                 <span className="block"><span className="font-sans text-zinc-500">Na planilha: </span>{textoDaNota(p.planilha)}</span>
               </li>
@@ -282,7 +282,7 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
                   <th className="py-1.5 pl-3 text-right font-medium">Diferença</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {c.divergencias_valor.map((d) => {
                   const difere = cgrDifere(d);
                   return (
@@ -323,7 +323,7 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
                   <th className="py-1.5 text-right font-medium">Diferença</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {c.por_empresa.map((e) => (
                   <tr key={e.empresa}>
                     <td className="py-1.5 text-zinc-300">{nomeDoSupridor(e)}</td>
@@ -363,7 +363,7 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
                 const difCgr = Math.abs(e.diferenca) > TOL;
                 const difVol = Math.abs(e.diferenca_volume ?? 0) > 1;
                 return (
-                  <li key={e.empresa} id={idSecao(`sup-${e.empresa}`)} className="rounded-xl border border-red-400/20 bg-red-400/[0.04] p-3 realce-secao">
+                  <li key={e.empresa} id={idSecao(`sup-${e.empresa}`)} className="rounded-lg border border-red-400/20 bg-red-400/[0.04] p-3 realce-secao">
                     <p className="text-sm font-semibold text-zinc-100">{e.empresa}</p>
                     <dl className="mt-1.5 grid grid-cols-[auto_1fr_1fr_1fr] gap-x-4 gap-y-0.5 text-xs tabular-nums">
                       <dt />
@@ -406,7 +406,7 @@ export function ComparacaoPlanilha({ comparacao: c, className, aoIncluirNota, me
                     <th className="py-1.5 text-right font-medium">Diferença</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-linha">
                   {c.por_empresa.map((e) => (
                     <tr key={e.empresa}>
                       <td className="py-1.5 text-zinc-300">{nomeDoSupridor(e)}</td>

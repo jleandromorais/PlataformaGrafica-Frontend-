@@ -19,8 +19,8 @@ export function Fechamento({ titulo, linhas, resultado, className = "" }: {
   className?: string;
 }) {
   return (
-    <div className={`overflow-hidden rounded-lg border border-white/[0.07] bg-white/[0.02] text-sm tabular-nums ${className}`}>
-      {titulo && <p className="border-b border-white/[0.06] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-wide text-zinc-400">{titulo}</p>}
+    <div className={`overflow-hidden rounded-lg border border-linha bg-white/[0.02] text-sm tabular-nums ${className}`}>
+      {titulo && <p className="border-b border-linha px-4 py-2 text-xs font-semibold text-zinc-400">{titulo}</p>}
       <dl className="space-y-1.5 px-4 py-3">
         {linhas.map((l, i) => (
           <div key={i} className={`flex justify-between gap-4 ${l.tipo === "total" ? "border-t border-white/[0.08] pt-1.5" : ""}`}>

@@ -247,7 +247,7 @@ function GraficoOuEsqueleto({
   children: ReactNode;
 }) {
   return carregando ? (
-    <Skeleton className="h-full w-full rounded-none!" />
+    <Skeleton className="h-full w-full" />
   ) : (
     <>{children}</>
   );
@@ -398,12 +398,11 @@ export default function DashboardPage() {
           }
           acoes={
             <div className="flex flex-wrap items-center gap-2">
-              <Link to={MODULOS.ciclo.to} className={classesDoBotao("primary", "md", "rounded-none!")}>
+              <Link to={MODULOS.ciclo.to} className={classesDoBotao("primary", "md")}>
                 Abrir o Painel do Ciclo
               </Link>
               <Select
                 aria-label="Filtrar por ano"
-                className="rounded-none!"
                 value={ano}
                 onChange={(e) => handleAnoChange(e.target.value)}
                 options={[TODOS_OS_ANOS, ...anosDisponiveis].map((a) => ({
@@ -459,11 +458,11 @@ export default function DashboardPage() {
 
         {!ultimoMes && !loading ? (
           erro ? null : (
-            // Vazio: o mesmo aviso de antes, entre dois filetes em vez do painel arredondado.
+            // Vazio: o mesmo aviso de antes, no painel arredondado das outras seções.
             <EmptyState
               label="Nenhum período calculado ainda."
               hint="Os indicadores aparecem aqui depois do primeiro cálculo mensal."
-              className="border-y border-linha-forte py-12"
+              className="rounded-xl border border-linha bg-panel py-12"
             />
           )
         ) : (
