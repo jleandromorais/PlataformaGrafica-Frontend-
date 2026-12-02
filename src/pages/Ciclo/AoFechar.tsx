@@ -2,7 +2,7 @@
  * PMPV) e as entregas (minuta da NT, relatório do trimestre e Excel Final). */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Lock, Scale } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, Lock, Scale } from "lucide-react";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { classesDoBotao } from "../../components/ui/estilosBotao";
@@ -51,21 +51,106 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
             )}
           </li>
         )}
-        <li className="flex flex-wrap items-center gap-4 px-5 py-4">
-          <FileText size={18} className="text-acento-texto" aria-hidden />
-          <div className="min-w-0 flex-1 basis-60">
-            <p className="font-display font-bold tracking-[-0.01em] text-zinc-100">Entregas</p>
-            <p className="font-rotulo text-xs text-rotulo">Minuta da Nota Técnica, relatório do trimestre e Excel Final do ciclo</p>
-            <p className={`mt-1 text-xs ${planilha ? "text-emerald-400" : "text-amber-300"}`}>
-              {planilha ? `O relatório compara as notas com a planilha ${planilha}.` : "Sem planilha, o relatório só confere o sistema com ele mesmo."}
-              {!planilha && (
-                <> <button type="button" onClick={onEscolherPlanilha} className="font-semibold underline underline-offset-2 hover:text-amber-200">Escolher a planilha</button></>
+        <li className="px-5 py-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <FileText size={18} className="mt-0.5 shrink-0 text-acento-texto" aria-hidden />
+              <div>
+                <p className="font-display font-bold tracking-[-0.01em] text-zinc-100">Entregas do ciclo</p>
+                <p className="font-rotulo text-xs text-rotulo">
+                  Os 3 arquivos oficiais gerados com os números já conferidos do trimestre — nada é gravado ao baixar.
+                </p>
+              </div>
+            </div>
+            <div className={`border px-3 py-1.5 font-rotulo text-xs ${
+              planilha
+                ? "border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-300"
+                : "border-amber-500/30 bg-amber-500/[0.06] text-amber-200"
+            }`}>
+              {planilha ? (
+                <>Planilha oficial vinculada: <span className="font-semibold text-emerald-200">{planilha}</span></>
+              ) : (
+                <>
+                  Sem planilha oficial vinculada{" "}
+                  <button
+                    type="button"
+                    onClick={onEscolherPlanilha}
+                    className="ml-1 font-semibold underline underline-offset-2 hover:text-amber-100"
+                  >
+                    Escolher a planilha
+                  </button>
+                </>
               )}
-            </p>
+            </div>
           </div>
-          <Button variant="primary" size="sm" className="rounded-none!" onClick={onGerarNT} disabled={gerandoNT}>{gerandoNT ? "Gerando…" : "Baixar minuta da NT"}</Button>
-          <Button variant="primary" size="sm" className="rounded-none!" onClick={onGerarRelatorio} disabled={gerandoRelatorio}>{gerandoRelatorio ? "Gerando…" : "Baixar relatório do trimestre"}</Button>
-          <Link to="/excel-final" className={classesDoBotao("ghost", "md", "rounded-none!")}>Excel Final</Link>
+
+          <div className="mt-4 grid grid-cols-1 gap-px border border-linha bg-linha md:grid-cols-3">
+            <article className="flex flex-col justify-between bg-panel p-4">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-rotulo text-xs text-rotulo">01 · Word oficial</span>
+                  <span className="border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.docx</span>
+                </div>
+                <h3 className="mt-2 flex items-center gap-2 font-display text-sm font-bold text-zinc-100">
+                  <FileText size={15} className="shrink-0 text-acento-texto" aria-hidden />
+                  Minuta da Nota Técnica
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  Modelo CTEEF/ARPE preenchido com Quadros 5 a 8 (SCG, SR, PR, PV), PMPV e Anexo A; trechos manuais destacados em amarelo.
+                </p>
+              </div>
+              <div className="mt-4 border-t border-linha pt-3">
+                <Button variant="primary" size="sm" className="w-full justify-center rounded-none!" onClick={onGerarNT} disabled={gerandoNT}>
+                  <Download size={14} aria-hidden />
+                  {gerandoNT ? "Gerando…" : "Baixar minuta da NT"}
+                </Button>
+              </div>
+            </article>
+
+            <article className="flex flex-col justify-between bg-panel p-4">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-rotulo text-xs text-rotulo">02 · Auditoria executiva</span>
+                  <span className="border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.docx</span>
+                </div>
+                <h3 className="mt-2 flex items-center gap-2 font-display text-sm font-bold text-zinc-100">
+                  <FileText size={15} className="shrink-0 text-acento-texto" aria-hidden />
+                  Relatório do trimestre
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  Capa ARPE, veredito de conferência, cartões de resumo, histórico de SCG/SR/PR/PV e provas mês a mês.
+                  {!planilha && " Sem planilha, confere apenas o sistema com ele mesmo."}
+                </p>
+              </div>
+              <div className="mt-4 border-t border-linha pt-3">
+                <Button variant="primary" size="sm" className="w-full justify-center rounded-none!" onClick={onGerarRelatorio} disabled={gerandoRelatorio}>
+                  <Download size={14} aria-hidden />
+                  {gerandoRelatorio ? "Gerando…" : "Baixar relatório do trimestre"}
+                </Button>
+              </div>
+            </article>
+
+            <article className="flex flex-col justify-between bg-panel p-4">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-rotulo text-xs text-rotulo">03 · Planilha consolidada</span>
+                  <span className="border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.xlsx</span>
+                </div>
+                <h3 className="mt-2 flex items-center gap-2 font-display text-sm font-bold text-zinc-100">
+                  <FileSpreadsheet size={15} className="shrink-0 text-acento-texto" aria-hidden />
+                  Excel Final
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  Abas de resultado (SCG, SR, PR, PV) e detalhamento das notas no padrão visual ARPE, pronto para conferência e impressão A4.
+                </p>
+              </div>
+              <div className="mt-4 border-t border-linha pt-3">
+                <Link to="/excel-final" className={classesDoBotao("ghost", "sm", "w-full justify-center rounded-none!")}>
+                  Excel Final
+                </Link>
+              </div>
+            </article>
+          </div>
         </li>
       </ul>
       {erro && <div className="px-5 pb-4"><Alert variant="error">{erro}</Alert></div>}
