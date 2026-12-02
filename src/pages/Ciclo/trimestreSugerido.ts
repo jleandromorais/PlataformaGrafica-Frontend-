@@ -8,3 +8,10 @@ export function trimestreSugerido(hoje: Date): { ano: number; tri: number } {
     ? { ano: hoje.getFullYear() - 1, tri: 3 }
     : { ano: hoje.getFullYear(), tri: atual - 1 };
 }
+
+/** Trocar para este trimestre muda algo? Se é o mesmo já aberto, o Painel não
+ * recarrega (a carga só roda quando os meses mudam), então quem chama deve
+ * ignorar o clique em vez de ligar o "carregando" e travar no esqueleto. */
+export function mudaTrimestre(atual: { ano: number; tri: number }, novo: { ano: number; tri: number }): boolean {
+  return atual.ano !== novo.ano || atual.tri !== novo.tri;
+}

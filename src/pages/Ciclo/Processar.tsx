@@ -2,7 +2,8 @@
  * com os mesmos /processar e /salvar das telas, mostra o resultado e só grava o que o
  * usuário confirmar. Auditoria, CGF, RET e RP. Specs: _bmad-output/specs/
  * spec-puxar-tudo-processar e spec-processar-parte2-cgr. */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Label, ProgressBar } from "@heroui/react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowUpRight, CheckCircle2, CircleDashed, Loader2, XCircle } from "lucide-react";
 import {
@@ -21,7 +22,7 @@ import { avisarAtencao, avisarErro, avisarSucesso } from "../../components/ui/av
 import { faixaDosMeses } from "../../utils/rotulos";
 import { AFETADOS_DOS_MODULOS, textoDepoisDeGravar } from "../../utils/confirmarGravacao";
 import { Alert } from "../../components/ui/Alert";
-import { mensagemDeErro } from "../../api/client";
+import { mensagemDeErro, vazioSe404 } from "../../api/client";
 import { brl, num } from "../../utils/format";
 import { COLUNAS_PADRAO_CGF } from "../../utils/cgfColunas";
 import { linkDoCiclo } from "../../utils/periodoNaUrl";
@@ -36,6 +37,7 @@ import type {
   ConciliaHistoricoLinha, ConciliaResultado, RETHistoricoLinha, RETResultado,
 } from "../../types";
 import { Button } from "../../components/ui/Button";
+import { percentualDoProgresso, textoDoProgresso, type Progresso } from "./progressoDoProcessar";
 
 type Estado = "pronta" | "bloqueada" | "vazia" | "processando" | "processada" | "erro" | "gravando" | "gravada";
 
@@ -129,6 +131,9 @@ const ICONE: Partial<Record<Estado, ReactNode>> = {
   bloqueada: <AlertTriangle size={15} className="text-amber-300" aria-label="Bloqueada" />,
 };
 
+/** Estados em que a etapa-mês terminou a vez dela: o ícone entra com um fade curto (só se mudou nesta sessão). */
+const FINAIS: Estado[] = ["processada", "gravada", "erro", "bloqueada"];
+
 export function ProcessarTrimestre({
   meses, caminhos, arquivos, memoria, retomar, semArquivos, auditoria, cgf, ret, concilia, onGravado, onFechar,
 }: {
@@ -172,7 +177,11 @@ export function ProcessarTrimestre({
       return { ...base, estado: "pronta", escolhida: gravado === null };
     })),
   );
+  // Estado de cada etapa-mês ao abrir: o ícone só anima o que MUDOU depois disso (nada "pula" ao abrir).
+  const [estadosIniciais] = useState(() => new Map(celulas.map((c) => [chaveDe(c), c.estado])));
   const [fase, setFase] = useState<Fase>(inicio?.fase ?? "previa");
+  // Quantas etapas-mês da rodada (processar ou gravar) já passaram: alimenta a barra de progresso.
+  const [progresso, setProgresso] = useState<Progresso | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   // Etapas-mês gravadas JÁ COM divergência: o aviso do fim do ciclo lista só as que gravaram mesmo.
   const [gravadasComDivergencia, setGravadasComDivergencia] = useState<string[]>([]);
@@ -232,7 +241,8 @@ export function ProcessarTrimestre({
       };
     }
     if (c.etapa === "cgf") {
-      const pmpv = (await getPMPVMensal(c.periodo).catch(() => ({ pmpv: 0 }))).pmpv || 0;
+      // Só "não existe" (404) é falta de PMPV; rede fora ou erro do servidor aparece como erro da etapa.
+      const pmpv = (await getPMPVMensal(c.periodo).catch(vazioSe404({ pmpv: 0 }))).pmpv || 0;
       if (!pmpv) return { estado: "bloqueada", motivo: `Falta o PMPV de ${c.periodo}: salve o PMPV do trimestre antes.` };
       const r = await processarCGF((await abrir(c, (_, f) => f.name)).map((x) => x.arquivo), COLUNAS_PADRAO_CGF);
       const erros = (r.problemas ?? []).filter((p) => p.gravidade === "erro");
@@ -294,6 +304,7 @@ export function ProcessarTrimestre({
     const pedidas = celulas.filter((x) => x.escolhida && x.estado === "pronta");
     let feitas = 0;
     let problemas = 0; // erro ou bloqueada: o motivo já aparece na tabela
+    setProgresso({ feitas: 0, total: pedidas.length });
     const linhasDeErro: string[] = []; // vira UM toast de erro no fim da rodada
     const linhasDeAviso: string[] = []; // valor diferente do gravado: não é erro, vira um toast amarelo
     for (const c of pedidas) {
@@ -320,6 +331,7 @@ export function ProcessarTrimestre({
         atualizar(c, { estado: "erro", motivo });
         linhasDeErro.push(`${rotuloDe(c)} (com erro): ${motivo}`);
       }
+      setProgresso({ feitas: feitas + problemas, total: pedidas.length });
     }
     // Um toast de erro só por rodada (não empilha um por etapa-mês).
     // Cada frase vira um item da lista (sem juntar com quebra de linha).
@@ -356,7 +368,9 @@ export function ProcessarTrimestre({
     mostrarCascata(null);
     let cascataDoSalvar: Cascata | null = null; // a última prévia que um Salvar devolveu (o back antigo não manda)
     const mesesGravados: string[] = [];
-    for (const c of celulas.filter((x) => x.escolhida && x.estado === "processada")) {
+    const aGravarAgora = celulas.filter((x) => x.escolhida && x.estado === "processada");
+    setProgresso({ feitas: 0, total: aGravarAgora.length });
+    for (const c of aGravarAgora) {
       if (parar.current) break;
       atualizar(c, { estado: "gravando" });
       try {
@@ -389,6 +403,7 @@ export function ProcessarTrimestre({
         falhas += 1;
         atualizar(c, { estado: "erro", motivo: mensagemDeErro(e, `Não foi possível gravar ${NOMES_ETAPA[c.etapa]} de ${c.periodo}.`) });
       }
+      setProgresso({ feitas: gravadasAgora.length + falhas, total: aGravarAgora.length });
     }
     setFase("fim");
     onGravado();
@@ -445,6 +460,20 @@ export function ProcessarTrimestre({
         {fase === "fim" && `${gravadas} gravada(s)${comErro ? ` · ${comErro} com problema (veja abaixo)` : ""}. As etapas do ciclo foram atualizadas.`}
       </p>
 
+      {/* Barra fina do andamento da rodada: some quando ela termina. */}
+      {ocupado && progresso && (
+        <ProgressBar aria-label={textoDoProgresso(fase === "gravando" ? "Gravando" : "Processando", progresso)}
+          value={percentualDoProgresso(progresso)} valueLabel={`${Math.min(progresso.feitas, progresso.total)} de ${progresso.total}`}
+          size="sm" className="barra-processar mt-4"
+          style={{ "--progress-bar-fill": "var(--color-primaria)" } as CSSProperties}>
+          <Label className="text-xs font-medium text-zinc-300">{textoDoProgresso(fase === "gravando" ? "Gravando" : "Processando", progresso)}</Label>
+          <ProgressBar.Output className="text-xs text-zinc-400" />
+          <ProgressBar.Track className="bg-white/[0.08]">
+            <ProgressBar.Fill />
+          </ProgressBar.Track>
+        </ProgressBar>
+      )}
+
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-white/[0.03] text-xs text-zinc-400">
@@ -468,6 +497,7 @@ export function ProcessarTrimestre({
             {celulas.map((c) => {
               const marcavel = podeMarcar(c);
               const regrava = c.escolhida && c.gravado !== null && c.estado !== "gravada";
+              const iconeEntra = FINAIS.includes(c.estado) && estadosIniciais.get(chaveDe(c)) !== c.estado;
               return (
                 <tr key={`${c.etapa}-${c.periodo}`}>
                   <td className="px-3 py-2">
@@ -482,7 +512,10 @@ export function ProcessarTrimestre({
                   <td className="px-3 py-2 text-right tabular-nums text-zinc-100">{c.valor === undefined ? "—" : brl(c.valor)}</td>
                   <td className="px-3 py-2">
                     <span className="flex items-start gap-1.5">
-                      {ICONE[c.estado] ?? <CircleDashed size={15} className="text-zinc-500" aria-hidden />}
+                      {/* key: o ícone remonta a cada troca de estado, e o fade roda uma vez. */}
+                      <span key={c.estado} className={`inline-flex shrink-0 ${iconeEntra ? "animate-surgir" : ""}`}>
+                        {ICONE[c.estado] ?? <CircleDashed size={15} className="text-zinc-500" aria-hidden />}
+                      </span>
                       <span>
                         {c.estado === "vazia" && "Nenhum arquivo deste mês na pasta."}
                         {c.estado === "pronta" && (regrava ? "Vai substituir o valor já gravado." : c.gravado !== null ? "Já gravado: marque para refazer." : "Pronta para enviar.")}
