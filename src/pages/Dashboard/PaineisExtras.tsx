@@ -111,7 +111,7 @@ function Vazio({ carregando, falhou }: { carregando: boolean; falhou: boolean })
   if (carregando && !falhou) return (
     <div role="status" className="mt-6">
       <span className="sr-only">Carregando o painel…</span>
-      <Skeleton className="h-64 w-full rounded-none!" />
+      <Skeleton className="h-64 w-full" />
     </div>
   );
   return (

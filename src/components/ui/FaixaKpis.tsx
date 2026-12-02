@@ -1,6 +1,6 @@
 /** Faixa de KPIs no estilo "editorial técnico" (PILOTO, só no Dashboard; spec em
  * docs/specs/SPEC_VISUAL_EDITORIAL.md). Não substitui GradeKpis/Kpi (KpiCard.tsx), que as outras
- * telas continuam usando. Sem card, sem sombra, sem canto arredondado. O hover é só decorativo
+ * telas continuam usando. Faixa num painel arredondado (rounded-xl), sem sombra. O hover é só decorativo
  * (classe kpi-faixa, regras no index.css): a célula não é clicável, então não tem cursor de
  * clique, role nem tabindex. Só visual: os valores chegam prontos de quem usa. */
 import type { CSSProperties, ReactNode } from "react";
@@ -26,7 +26,7 @@ export function FaixaKpis({ rotulo, carregando, atualizando = false, atraso = 0,
       {/* Toda célula tem filete à esquerda e em cima; a grade sobe e vai 1px para a esquerda
           dentro de uma caixa que corta o excesso. Assim só sobram os filetes ENTRE células
           (sem linha dupla na borda) para 1, 2 ou 3 colunas. Máximo 3: com 6 o número não cabe. */}
-      <div className="overflow-hidden border-y border-linha-forte">
+      <div className="overflow-hidden rounded-xl border border-linha-forte bg-panel">
         <div className="-ml-px -mt-px grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
       </div>
     </section>
@@ -70,7 +70,7 @@ export function KpiFaixa({ sigla, nome, cor, valor, detalhe, carregando, resulta
       <div className="order-1 h-[calc(var(--text-kpi)*1.1)] min-w-0">
         {carregando ? (
           <>
-            <Skeleton className="h-full w-3/4 rounded-none!" />
+            <Skeleton className="h-full w-3/4" />
             <span className="sr-only">Carregando…</span>
           </>
         ) : (
@@ -79,7 +79,7 @@ export function KpiFaixa({ sigla, nome, cor, valor, detalhe, carregando, resulta
       </div>
 
       <div className="order-3 mt-1.5 min-h-4 text-xs leading-4 num">
-        {carregando ? <Skeleton className="h-3 w-1/2 rounded-none!" /> : detalhe}
+        {carregando ? <Skeleton className="h-3 w-1/2" /> : detalhe}
       </div>
     </div>
   );

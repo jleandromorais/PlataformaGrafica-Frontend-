@@ -16,7 +16,7 @@ import { rotuloCurtoDoTrimestre, rotuloDoPeriodo } from "../../utils/rotulos";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { LinhasEsqueleto } from "../../components/ui/EsqueletoTabela";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 // PR segue o trimestre do PMPV (Nov–Jan …), não o civil. O ano é o do último
 // mês (Nov/25–Jan/26 = "Nov - Jan/2026"), como o módulo PR sempre gravou.
@@ -173,7 +173,7 @@ export default function PRPage() {
         {dados && (
           <div className={`grid gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem] ${carregando ? "opacity-50" : ""}`}>
             <section className={`${PANEL} overflow-hidden`}>
-              <div className="border-b border-white/[0.07] px-5 py-4">
+              <div className="border-b border-linha px-5 py-4">
                 <h2 className="text-base font-semibold text-white">Saldo a recuperar ({apurados[0]} a {apurados[2]})</h2>
                 <p className="mt-0.5 text-sm text-zinc-500">SCG da tela SCG; SELIC e SR do SR salvo do trimestre</p>
               </div>
@@ -188,7 +188,7 @@ export default function PRPage() {
                       <th className="px-4 py-3 text-right font-semibold">SR com SELIC</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.05]">
+                  <tbody className="divide-y divide-linha">
                     {dados.meses.map((m) => (
                       <tr key={m.periodo}>
                         <td className="px-4 py-2.5 font-semibold text-zinc-100">{m.periodo}</td>
@@ -199,7 +199,7 @@ export default function PRPage() {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="border-t border-white/[0.1] bg-white/[0.02] font-semibold">
+                  <tfoot className="border-t border-linha-forte bg-white/[0.02] font-semibold">
                     <tr>
                       <td colSpan={3} className="px-4 py-3 text-right text-xs text-zinc-400">Totais</td>
                       <td className={`whitespace-nowrap px-3 py-3 text-right tabular-nums ${cor(dados.scg_selic)}`}>{brl(dados.scg_selic)}</td>
@@ -214,13 +214,13 @@ export default function PRPage() {
               <h2 className="mb-2 text-base font-semibold text-white">PR de {meses[0]} a {meses[2]}</h2>
               <Linha rotulo="SCG com SELIC" valor={brl(dados.scg_selic)} destaque={cor(dados.scg_selic)} />
               <Linha rotulo="+ SR com SELIC" valor={brl(dados.sr)} destaque={cor(dados.sr)} />
-              <div className="my-1 border-t border-white/[0.07]" />
+              <div className="my-1 border-t border-linha" />
               <Linha rotulo="Saldo total a recuperar" valor={brl(dados.saldo_total)} destaque={`font-semibold ${cor(dados.saldo_total)}`} />
               <Linha rotulo="÷ VP (m³)" valor={num(dados.vp)} />
               <p className="pb-1 text-right text-[0.7rem] text-zinc-500">
                 {dados.meses_pr.map((p, i) => `${p.split("/")[0]} ${num(dados.vps[i])}`).join(" + ")}
               </p>
-              <div className="mt-2 rounded-xl bg-white/[0.03] p-4">
+              <div className="mt-2 rounded-lg bg-white/[0.03] p-4">
                 <Linha rotulo="PR (R$/m³)" valor={tarifa(dados.pr)} destaque={`text-2xl font-bold ${cor(dados.pr)}`} />
                 <Linha rotulo="PMPV" valor={tarifa(dados.pmpv)} />
                 <Linha rotulo="PV = PMPV + PR" valor={tarifa(dados.pv)} destaque="font-semibold text-white" />
@@ -267,7 +267,7 @@ function EsqueletoPR() {
     <div role="status" className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem]">
       <span className="sr-only">Calculando o PR do trimestre…</span>
       <section className={`${PANEL} overflow-hidden`}>
-        <div className="space-y-2 border-b border-white/[0.07] px-5 py-4">
+        <div className="space-y-2 border-b border-linha px-5 py-4">
           <Skeleton className="h-4 w-64 rounded" />
           <Skeleton className="h-3 w-80 rounded" />
         </div>
@@ -281,7 +281,7 @@ function EsqueletoPR() {
               <th className="px-4 py-3 text-right font-semibold">SR com SELIC</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.05]">
+          <tbody className="divide-y divide-linha">
             <LinhasEsqueleto colunas={5} linhas={4} texto="" />
           </tbody>
         </table>
@@ -295,7 +295,7 @@ function EsqueletoPR() {
           </div>
         ))}
         {/* O PR é o número grande do cartão. */}
-        <div className="space-y-3 rounded-xl bg-white/[0.03] p-4">
+        <div className="space-y-3 rounded-lg bg-white/[0.03] p-4">
           <div className="flex items-center justify-between">
             <Skeleton className="h-3 w-20 rounded" />
             <Skeleton className="h-7 w-28" />

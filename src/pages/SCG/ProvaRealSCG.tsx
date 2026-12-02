@@ -77,8 +77,8 @@ export function ProvaRealSCG({ periodo, estado, cardRef, className = "" }: {
             <p className={`text-sm ${situacao === "confere" ? "text-emerald-300" : "text-amber-200"}`}>{ORIENTACAO_SCG[situacao]}</p>
 
             <div>
-              <h3 className="text-[0.7rem] font-semibold uppercase tracking-wide text-zinc-400">De onde vêm os números</h3>
-              <ul className="mt-2 divide-y divide-white/[0.05] rounded-lg border border-white/[0.07] bg-white/[0.02] text-sm">
+              <h3 className="text-xs font-semibold text-zinc-400">De onde vêm os números</h3>
+              <ul className="mt-2 divide-y divide-linha rounded-lg border border-linha bg-white/[0.02] text-sm">
                 <OrigemDoValor titulo="CGR" valor={contabil(d.cgr)} selo={seloDaOrigem(d.origens.cgr.tem_itens, d.origens.cgr.confere)}
                   textos={{ confere: "confere com as notas", diverge: "não confere com as notas", sem_itens: "sem notas para provar" }}
                   detalhe={d.origens.cgr.valor_das_notas !== null ? `soma das notas: ${contabil(d.origens.cgr.valor_das_notas)}` : "gravado só com o total"}

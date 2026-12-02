@@ -86,12 +86,12 @@ export function ProvaRealPMPV({ rotuloSessao, estado, cardRef, className = "" }:
             {/* A conta, mês a mês e empresa por empresa: preço × volume = custo. */}
             {d.meses.map((m) => (
               <div key={m.mes}>
-                <h3 className="text-[0.7rem] font-semibold uppercase tracking-wide text-zinc-400">Mês {m.mes}</h3>
+                <h3 className="text-xs font-semibold text-zinc-400">Mês {m.mes}</h3>
                 <div className="mt-2 overflow-x-auto">
                   <table className="w-full min-w-[44rem] text-sm tabular-nums">
                     <caption className="sr-only">Empresas do mês {m.mes} da sessão {d.nome}: preço, volume e custo</caption>
                     <thead className="text-[0.7rem] text-zinc-400">
-                      <tr className="border-b border-white/[0.07]">
+                      <tr className="border-b border-linha">
                         <th scope="col" className="py-2 pr-3 text-left font-semibold">Empresa</th>
                         <th scope="col" className="px-2 py-2 text-right font-semibold">Molécula</th>
                         <th scope="col" className="px-2 py-2 text-right font-semibold">Transporte</th>
@@ -101,7 +101,7 @@ export function ProvaRealPMPV({ rotuloSessao, estado, cardRef, className = "" }:
                         <th scope="col" className="py-2 pl-2 text-right font-semibold">Custo (R$)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05]">
+                    <tbody className="divide-y divide-linha">
                       {m.empresas.map((e) => (
                         <tr key={e.empresa}>
                           <th scope="row" className="py-2 pr-3 text-left font-medium text-zinc-100">{e.empresa}</th>
@@ -115,7 +115,7 @@ export function ProvaRealPMPV({ rotuloSessao, estado, cardRef, className = "" }:
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="border-t border-white/[0.12] font-semibold">
+                      <tr className="border-t border-linha-forte font-semibold">
                         <th scope="row" colSpan={5} className="py-2 pr-3 text-left text-zinc-200">
                           Subtotal do mês <span className="ml-2 font-normal text-zinc-400">PMPV do mês: {tarifa(m.pmpv_do_mes)}</span>
                         </th>

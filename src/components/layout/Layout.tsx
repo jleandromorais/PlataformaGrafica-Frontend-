@@ -35,13 +35,13 @@ export function Layout() {
       <Sidebar aberto={menuAberto} onFechar={() => setMenuAberto(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-rail px-4 lg:hidden">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-linha bg-rail px-4 lg:hidden">
           <button
             type="button"
             onClick={() => setMenuAberto(true)}
             aria-label="Abrir menu"
             aria-expanded={menuAberto}
-            className="-ml-1 rounded-lg p-2 text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+            className="-ml-1 p-2 text-zinc-400 transition-colors duration-160 ease-editorial hover:bg-white/[0.05] hover:text-white"
           >
             <Menu size={20} />
           </button>

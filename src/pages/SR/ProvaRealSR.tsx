@@ -79,7 +79,7 @@ export function ProvaRealSR({ chave, estado, cardRef, onUsarNoFormulario, classN
               <table className="w-full min-w-[46rem] text-sm tabular-nums">
                 <caption className="sr-only">SR de {rotulo}, mês a mês: conta refeita com os valores gravados contra o SR gravado</caption>
                 <thead className="text-[0.7rem] text-zinc-400">
-                  <tr className="border-b border-white/[0.07]">
+                  <tr className="border-b border-linha">
                     <th scope="col" className="py-2 pr-3 text-left font-semibold">Mês</th>
                     <th scope="col" className="px-2 py-2 text-right font-semibold">VP (m³)</th>
                     <th scope="col" className="px-2 py-2 text-right font-semibold">VF (m³)</th>
@@ -91,7 +91,7 @@ export function ProvaRealSR({ chave, estado, cardRef, onUsarNoFormulario, classN
                     <th scope="col" className="py-2 pl-2 text-right font-semibold">Situação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-linha">
                   {d.linhas.map((l) => (
                     <tr key={l.mes}>
                       <th scope="row" className="py-2 pr-3 text-left font-medium text-zinc-100">{l.mes}</th>
@@ -123,7 +123,7 @@ export function ProvaRealSR({ chave, estado, cardRef, onUsarNoFormulario, classN
 
             {/* O que cada fonte dá hoje, comparado com o que ficou gravado no SR. */}
             <div>
-              <h3 className="text-[0.7rem] font-semibold uppercase tracking-wide text-zinc-400">O que as fontes dizem hoje</h3>
+              <h3 className="text-xs font-semibold text-zinc-400">O que as fontes dizem hoje</h3>
               {fontes === "indisponiveis" && (
                 <p className="mt-2 text-sm text-zinc-400">
                   Não consegui consultar as fontes agora (PMPV, CGF, módulo PR e Banco Central). A conta do gravado continua valendo.

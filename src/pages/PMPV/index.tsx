@@ -40,7 +40,7 @@ const EMPRESAS_PADRAO = ["PETROBRAS", "GALP", "PETRORECONCAVO", "BRAVA", "ENEVA"
 const ABAS = ["Mês 1", "Mês 2", "Mês 3"] as const;
 type Aba = (typeof ABAS)[number];
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const LABEL = "text-xs font-semibold text-zinc-400";
 
 interface Trimestre { label: string; meses: string[] }
@@ -159,7 +159,7 @@ function Painel({ title, subtitle, children, right }: {
 }) {
   return (
     <section className={`${PANEL} overflow-hidden`}>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-linha px-5 py-4 sm:px-6">
         <div>
           <h2 className="text-base font-semibold text-white">{title}</h2>
           {subtitle && <p className="mt-0.5 text-sm text-zinc-400">{subtitle}</p>}
@@ -185,7 +185,7 @@ function Seletor<T extends string | number>({ opcoes, valor, onChange, rotulo }:
           className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
             valor === o
               ? "border border-sky-500/40 bg-white/[0.08] text-sky-300"
-              : "border border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:border-white/[0.14] hover:text-zinc-200"
+              : "border border-linha bg-white/[0.02] text-zinc-400 hover:border-linha-forte hover:text-zinc-200"
           }`}
         >
           {rotulo(o)}
@@ -195,7 +195,7 @@ function Seletor<T extends string | number>({ opcoes, valor, onChange, rotulo }:
   );
 }
 
-const INPUT = "rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-sm text-zinc-100 tabular-nums placeholder-zinc-600 transition-colors";
+const INPUT = "rounded-lg border border-linha bg-white/[0.03] px-3 py-2 text-sm text-zinc-100 tabular-nums placeholder-zinc-600 transition-colors";
 const GRADE = "grid grid-cols-[minmax(10rem,2.2fr)_repeat(3,minmax(5.5rem,1fr))_minmax(5.5rem,1fr)_minmax(7rem,1.2fr)_minmax(7.5rem,1.2fr)_2rem] items-center gap-2";
 
 function TabelaMes({ linhas, dias, onChange }: {
@@ -221,7 +221,7 @@ function TabelaMes({ linhas, dias, onChange }: {
           const total = paraNumero(l.molecula) + paraNumero(l.transporte) + paraNumero(l.logistica);
           const volume = paraVolume(l.qdc) * dias;
           return (
-            <div key={l.id} className={`${GRADE} rounded-lg border border-white/[0.05] bg-white/[0.015] px-3 py-1.5`}>
+            <div key={l.id} className={`${GRADE} rounded-lg border border-linha bg-white/[0.015] px-3 py-1.5`}>
               <input aria-label="Empresa" value={l.empresa} onChange={(e) => atualizar(l.id, "empresa", e.target.value)} className={`w-full ${INPUT}`} />
               {(["molecula", "transporte", "logistica"] as const).map((campo) => (
                 <input
@@ -271,7 +271,7 @@ function OrigemDosDados({ origem, faixa, onRecarregar }: {
   const caixa = "mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed";
   if (origem.tipo === "carregando") {
     return (
-      <div role="status" className={`${caixa} border-white/[0.07] bg-white/[0.02] text-zinc-400`}>
+      <div role="status" className={`${caixa} border-linha bg-white/[0.02] text-zinc-400`}>
         <Loader2 size={13} className="animate-spin" aria-hidden /> Buscando o que já foi gravado para {faixa}…
       </div>
     );
@@ -795,7 +795,7 @@ export default function PMPVPage() {
             { label: "Preço final", valor: resultado && brl(resultado.preco_final, 4), sub: "PMPV + Conta Gráfica, R$/m³", cor: "text-emerald-300" },
             { label: "Volume prospectivo", valor: resultado && num(resultado.vp_mensal), sub: "m³ no trimestre", cor: "text-amber-300" },
           ].map((k) => (
-            <div key={k.label} className={`${PANEL} card-hover p-5`}>
+            <div key={k.label} className={`${PANEL} kpi-faixa relative p-5`}>
               <p className={LABEL}>{k.label}</p>
               <p className={`mt-3 truncate text-[1.75rem] font-bold leading-none tracking-tight tabular-nums ${k.valor ? k.cor : "text-zinc-600"}`}>
                 {k.valor ?? "—"}
@@ -803,7 +803,7 @@ export default function PMPVPage() {
               <p className="mt-2 text-xs text-zinc-500">{resultado ? k.sub : "Calcule para ver"}</p>
             </div>
           ))}
-          <div className={`${PANEL} card-hover p-5`} aria-busy={prova.carregando || prova.atualizando}>
+          <div className={`${PANEL} kpi-faixa relative p-5`} aria-busy={prova.carregando || prova.atualizando}>
             <p className={`${LABEL} flex items-center gap-1.5`}><Scale size={13} aria-hidden /> Prova real da sessão</p>
             {prova.carregando ? (
               <div role="status">
@@ -861,7 +861,7 @@ export default function PMPVPage() {
                   <p className={`${LABEL} mb-2`}>Meses</p>
                   <div className="flex flex-wrap gap-2">
                     {periodos.map((p, i) => (
-                      <span key={p} className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300">
+                      <span key={p} className="rounded-lg border border-linha bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300">
                         {p} <span className="text-zinc-500">· {dias[i]} dias</span>
                       </span>
                     ))}
@@ -928,7 +928,7 @@ export default function PMPVPage() {
                     key={a} type="button" role="tab" aria-selected={aba === a} onClick={() => setAba(a)}
                     className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                       aba === a ? "border border-sky-500/40 bg-white/[0.08] text-sky-300"
-                        : "border border-white/[0.07] text-zinc-400 hover:text-zinc-200"
+                        : "border border-linha text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
                     {periodos[i] ?? a}
@@ -1028,7 +1028,7 @@ export default function PMPVPage() {
                     </p>
                   )}
                 </div>
-                <div className="border-t border-white/[0.07] pt-3">
+                <div className="border-t border-linha pt-3">
                   <dl className="flex items-baseline justify-between gap-3">
                     <dt className="font-medium text-zinc-200">Tarifa média</dt>
                     <dd className="text-lg font-bold tabular-nums text-emerald-300">
@@ -1051,7 +1051,7 @@ export default function PMPVPage() {
                 {periodos.map((p, i) => {
                   const valor = resultado?.vp_por_mes[MESES_NOME[MESES_ABREV.indexOf(mesesTri[i])]];
                   return (
-                    <div key={p} className="flex items-center justify-between rounded-lg border border-white/[0.05] bg-white/[0.015] px-3.5 py-2.5">
+                    <div key={p} className="flex items-center justify-between rounded-lg border border-linha bg-white/[0.015] px-3.5 py-2.5">
                       <span className="flex items-center gap-2 text-sm text-zinc-400">
                         <Database size={12} className="text-sky-500/70" /> {p}
                       </span>
@@ -1099,7 +1099,7 @@ export default function PMPVPage() {
 
         {/* Histórico */}
         <section className={`${PANEL} overflow-hidden`}>
-          <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+          <div className="border-b border-linha px-5 py-4 sm:px-6">
             <h2 className="text-base font-semibold text-white">Histórico</h2>
             <p className="mt-0.5 text-sm text-zinc-400">Sessões salvas, da mais recente para a mais antiga. Clique numa sessão para ver a prova real dela.</p>
           </div>
@@ -1115,7 +1115,7 @@ export default function PMPVPage() {
                   <th scope="col" className="px-4 py-3 text-right font-semibold">Salvo em</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {!historicoCarregado && <LinhasEsqueleto colunas={6} texto="Carregando o histórico…" />}
                 {pag.itensDaPagina.map((h) => {
                   const ativo = h.id === escolhida;

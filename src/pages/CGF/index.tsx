@@ -24,7 +24,7 @@ import type { CGFHistoricoLinha } from "../../types";
 import { KpisCGF } from "./KpisCGF";
 import { ProvaRealCGF } from "./ProvaRealCGF";
 
-const PANEL = "rounded-xl border border-white/[0.07] bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 
 export default function CGFPage() {
   // "Fazer agora" do Painel do Ciclo abre no mês certo (?periodo=Mai/2026).
@@ -102,7 +102,7 @@ export default function CGFPage() {
         </div>
 
         <section className={`${PANEL} overflow-hidden`}>
-          <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+          <div className="border-b border-linha px-5 py-4 sm:px-6">
             <h2 className="text-base font-semibold text-white">Histórico gravado</h2>
             <p className="mt-0.5 text-xs text-zinc-500">Clique num mês para ver a prova real dele.</p>
           </div>
@@ -115,7 +115,7 @@ export default function CGFPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-linha">
                 {!historicoCarregado && <LinhasEsqueleto colunas={6} texto="Carregando o histórico…" />}
                 {pag.itensDaPagina.map((h) => {
                   const ativo = h.periodo === escolhido;
