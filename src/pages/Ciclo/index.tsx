@@ -643,15 +643,23 @@ export default function CicloPage() {
                     : "text-rotulo hover:bg-white/[0.03] hover:text-zinc-100"}`}>{t}</button>
             ))}
           </div>
-          <p className="font-rotulo text-xs text-rotulo lg:ml-auto">
-            Apura <b className="font-medium text-zinc-200">{rotuloDoPeriodo(meses, "civil")}</b> → PR e PV de{" "}
-            <b className="font-medium text-zinc-200">{rotuloDoPeriodo(mesesPR, "ciclo")}</b>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-rotulo text-xs text-rotulo lg:ml-auto">
+            <p>
+              Apura <b className="font-medium text-zinc-200">{rotuloDoPeriodo(meses, "civil")}</b> → PR e PV de{" "}
+              <b className="font-medium text-zinc-200">{rotuloDoPeriodo(mesesPR, "ciclo")}</b>
+            </p>
             {dados && !carregando && (
-              <span className="ml-2.5 border border-linha bg-white/[0.03] px-2 py-0.5 font-rotulo text-xs font-medium tabular-nums text-zinc-200">
+              <span className="inline-flex items-center gap-2 border border-linha bg-white/[0.03] px-2.5 py-1 font-rotulo text-xs font-medium tabular-nums text-zinc-200">
+                <span aria-hidden className="h-0.5 w-12 overflow-hidden bg-linha-forte">
+                  <span
+                    className="block h-full bg-primaria transition-[width] duration-300 ease-editorial"
+                    style={{ width: `${contaveis.length ? Math.round((prontas / contaveis.length) * 100) : 0}%` }}
+                  />
+                </span>
                 {textoDoAndamento(prontas, contaveis.length)}
               </span>
             )}
-          </p>
+          </div>
         </section>
 
         {/* Faixa do próximo passo e da aprovação: o que fazer agora, um botão. */}
@@ -694,7 +702,7 @@ export default function CicloPage() {
                           </span>
                         )}
                       </span>
-                      <span className="font-display text-sm font-extrabold tracking-[-0.01em]">{etapaDaChave(e.chave).sigla ?? e.titulo.split(" — ")[0]}</span>
+                      <span className="trilha-passo__sigla font-display text-sm font-extrabold tracking-[-0.01em]">{etapaDaChave(e.chave).sigla ?? e.titulo.split(" — ")[0]}</span>
                       <span className="font-rotulo text-xs text-rotulo">{SUBTITULO[e.chave]}</span>
                     </button>
                   </li>

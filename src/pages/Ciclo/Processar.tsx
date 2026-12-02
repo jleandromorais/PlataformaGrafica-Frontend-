@@ -448,8 +448,8 @@ export function ProcessarTrimestre({
   };
 
   return (
-    <div className="mt-5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 sm:p-5">
-      <h3 className="text-base font-semibold text-white">
+    <div className="mt-5 border border-linha bg-white/[0.02] p-4 sm:p-5">
+      <h3 className="font-display text-lg font-extrabold leading-6 tracking-[-0.01em] text-white">
         {fase === "previa" ? `Processar ${meses[0]} a ${meses[2]}` : fase === "fim" ? "Pronto" : fase === "revisao" ? "Confira antes de gravar" : "Processando…"}
       </h3>
       <p className="mt-1 text-sm text-zinc-400">
@@ -466,8 +466,8 @@ export function ProcessarTrimestre({
           value={percentualDoProgresso(progresso)} valueLabel={`${Math.min(progresso.feitas, progresso.total)} de ${progresso.total}`}
           size="sm" className="barra-processar mt-4"
           style={{ "--progress-bar-fill": "var(--color-primaria)" } as CSSProperties}>
-          <Label className="text-xs font-medium text-zinc-300">{textoDoProgresso(fase === "gravando" ? "Gravando" : "Processando", progresso)}</Label>
-          <ProgressBar.Output className="text-xs text-zinc-400" />
+          <Label className="font-rotulo text-xs font-medium text-zinc-300">{textoDoProgresso(fase === "gravando" ? "Gravando" : "Processando", progresso)}</Label>
+          <ProgressBar.Output className="font-rotulo text-xs text-rotulo" />
           <ProgressBar.Track className="bg-white/[0.08]">
             <ProgressBar.Fill />
           </ProgressBar.Track>
@@ -589,23 +589,23 @@ export function ProcessarTrimestre({
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {fase === "previa" && (
-          <Button variant="solid" onClick={processar} disabled={!aProcessar || semArquivos}
+          <Button variant="solid" className="rounded-none!" onClick={processar} disabled={!aProcessar || semArquivos}
             title={semArquivos ? "Arraste a pasta acima (ou escolha o .zip) para enviar os arquivos" : undefined}>
             Processar {aProcessar} etapa(s)-mês
           </Button>
         )}
         {fase === "revisao" && (
-          <Button variant="solid" onClick={pedirGravar} disabled={!aGravar}>
+          <Button variant="solid" className="rounded-none!" onClick={pedirGravar} disabled={!aGravar}>
             Gravar {aGravar} etapa(s)-mês
           </Button>
         )}
         {ocupado && (
-          <Button variant="ghost" onClick={() => { parar.current = true; }}>
+          <Button variant="ghost" className="rounded-none!" onClick={() => { parar.current = true; }}>
             Parar depois desta
           </Button>
         )}
         {!ocupado && (
-          <button type="button" onClick={onFechar} className="rounded-lg px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-white">
+          <button type="button" onClick={onFechar} className="px-4 py-2.5 text-sm font-medium text-rotulo transition-colors duration-160 ease-editorial hover:text-white">
             {fase === "fim" ? "Fechar" : "Cancelar"}
           </button>
         )}
