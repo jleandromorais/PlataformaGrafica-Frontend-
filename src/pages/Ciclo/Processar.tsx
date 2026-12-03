@@ -546,7 +546,7 @@ export function ProcessarTrimestre({
                         {precisaAtencao(c) && (
                           <Link
                             to={linkDoCiclo(ROTA[c.etapa], meses[0], { chave: "periodo", valor: c.periodo })}
-                            className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-amber-400/10 px-2 py-1 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
                             Conferir em {NOMES_ETAPA[c.etapa].split(" (")[0]} · {c.periodo}
                             <ArrowUpRight size={13} aria-hidden />
                           </Link>
@@ -589,23 +589,23 @@ export function ProcessarTrimestre({
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {fase === "previa" && (
-          <Button variant="solid" className="rounded-none!" onClick={processar} disabled={!aProcessar || semArquivos}
+          <Button variant="solid" onClick={processar} disabled={!aProcessar || semArquivos}
             title={semArquivos ? "Arraste a pasta acima (ou escolha o .zip) para enviar os arquivos" : undefined}>
             Processar {aProcessar} etapa(s)-mês
           </Button>
         )}
         {fase === "revisao" && (
-          <Button variant="solid" className="rounded-none!" onClick={pedirGravar} disabled={!aGravar}>
+          <Button variant="solid" onClick={pedirGravar} disabled={!aGravar}>
             Gravar {aGravar} etapa(s)-mês
           </Button>
         )}
         {ocupado && (
-          <Button variant="ghost" className="rounded-none!" onClick={() => { parar.current = true; }}>
+          <Button variant="ghost" onClick={() => { parar.current = true; }}>
             Parar depois desta
           </Button>
         )}
         {!ocupado && (
-          <button type="button" onClick={onFechar} className="px-4 py-2.5 text-sm font-medium text-rotulo transition-colors duration-160 ease-editorial hover:text-white">
+          <button type="button" onClick={onFechar} className="min-h-10 rounded-full px-5 py-2 text-sm font-medium text-rotulo transition-colors duration-160 ease-editorial hover:bg-white/[0.04] hover:text-white">
             {fase === "fim" ? "Fechar" : "Cancelar"}
           </button>
         )}

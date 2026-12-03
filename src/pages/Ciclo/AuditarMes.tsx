@@ -13,6 +13,7 @@ import { avisarSucesso } from "../../components/ui/avisos";
 import { Button } from "../../components/ui/Button";
 import { EsqueletoLista } from "../../components/ui/EsqueletoLista";
 import { ListaProblemas } from "../../components/ui/ListaProblemas";
+import { classesSegmento } from "../../components/ui/estilosBotao";
 import { ModalAviso } from "../../components/ui/ModalAviso";
 import { brl, num } from "../../utils/format";
 import { carregarNaMemoria, type PastaLida } from "../../utils/pasta";
@@ -194,10 +195,7 @@ export function AuditarMes({ meses, auditoria, planilha = null, onGravado }: {
             <button key={m} type="button" onClick={() => abrir(m)} disabled={bloqueado || (aberto && travado)}
               aria-expanded={aberto} aria-controls={aberto ? "auditar-mes-painel" : undefined}
               title={bloqueado ? `Grave ou descarte ${ativo} antes de auditar outro mês` : undefined}
-              className={`relative border px-3 py-1.5 font-rotulo text-xs font-medium transition-colors duration-160 ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40 ${
-                aberto
-                  ? "border-linha-forte bg-white/[0.05] text-white before:absolute before:inset-x-0 before:bottom-0 before:h-0.5 before:bg-primaria"
-                  : "border-linha text-zinc-300 hover:border-primaria/60 hover:text-white"}`}>
+              className={classesSegmento(aberto, `border ${aberto ? "border-primaria/60" : "border-linha hover:border-primaria/60"}`)}>
               Auditar {mesCurto(m)}
             </button>
           );
@@ -224,7 +222,7 @@ export function AuditarMes({ meses, auditoria, planilha = null, onGravado }: {
                   A pasta do mês, que contém uma pasta por empresa (Petrobras, TAG…) com os XML e PDF. Não traga a pasta de uma só empresa.
                 </p>
                 {/* Sem "Escolher a pasta": o seletor do sistema faz o Chrome abrir um aviso que o site não controla. */}
-                <Button variant="primary" className="rounded-none!" ref={botaoZip} onClick={() => inputZip.current?.click()} disabled={lendoPasta}>
+                <Button variant="primary" ref={botaoZip} onClick={() => inputZip.current?.click()} disabled={lendoPasta}>
                   <FileArchive size={16} aria-hidden /> ou escolha o .zip da pasta
                 </Button>
                 <p className="text-xs text-zinc-500">Assim o Chrome não precisa pedir permissão.</p>

@@ -19,7 +19,7 @@ export function SeletorMes({ mes, ano, onChange, status }: {
           {MESES_ABREV.map((m) => (
             <button
               key={m} type="button" onClick={() => onChange(m, ano)} aria-pressed={mes === m}
-              className={`w-12 rounded-lg py-2 text-xs font-semibold transition-colors ${
+              className={`w-12 rounded-full py-2 text-xs font-semibold transition-colors ${
                 mes === m ? "border border-sky-500/40 bg-white/[0.08] text-sky-300"
                   : "border border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
               }`}

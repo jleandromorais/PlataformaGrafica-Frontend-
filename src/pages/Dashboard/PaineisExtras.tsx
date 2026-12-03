@@ -49,8 +49,8 @@ export function SeletorAgrupamento({ valor, onChange, semTrimestres }: {
   valor: Agrupamento; onChange: (v: Agrupamento) => void; semTrimestres: boolean;
 }) {
   return (
-    // Botões retos, em mono; o escolhido ganha fundo e tinta forte (sem azul: o acento é só o SCG).
-    <div className="flex gap-0.5 border border-linha p-0.5" role="group" aria-label="Agrupar por">
+    // Botões em pílula, em mono; o escolhido ganha fundo e tinta forte (sem azul: o acento é só o SCG).
+    <div className="flex gap-0.5 rounded-full border border-linha p-0.5" role="group" aria-label="Agrupar por">
       {AGRUPAMENTOS.map((a) => (
         <button
           key={a.valor}
@@ -58,7 +58,7 @@ export function SeletorAgrupamento({ valor, onChange, semTrimestres }: {
           onClick={() => onChange(a.valor)}
           aria-pressed={valor === a.valor}
           disabled={a.valor === "trimestre" && semTrimestres}
-          className={`px-2.5 py-1 font-rotulo text-xs font-medium transition-colors duration-160 ease-editorial disabled:opacity-40 ${
+          className={`rounded-full px-3 py-1 font-rotulo text-xs font-medium transition-colors duration-160 ease-editorial disabled:opacity-40 ${
             valor === a.valor ? "bg-white/[0.08] text-white" : "text-zinc-400 hover:text-zinc-200"
           }`}
         >

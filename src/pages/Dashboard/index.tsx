@@ -418,7 +418,7 @@ export default function DashboardPage() {
                   )
                 }
                 disabled={loading}
-                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center border border-white/[0.07] bg-white/[0.03] text-zinc-300 transition-colors duration-160 ease-editorial hover:bg-white/[0.06] hover:text-white disabled:cursor-wait"
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border border-white/[0.07] bg-white/[0.03] text-zinc-300 transition-colors duration-160 ease-editorial hover:bg-white/[0.06] hover:text-white disabled:cursor-wait"
                 title="Recarregar"
                 aria-label="Recarregar dashboard"
               >

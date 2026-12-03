@@ -22,7 +22,7 @@ export function TarifaMediaDoCiclo({ trimestre, versao, link, semLink = false }:
     return () => { vigente = false; };
   }, [trimestre, id]);
 
-  const fechar = semLink ? null : <Link to={link} className={classesDoBotao("primary", "sm", "rounded-none!")}>Fechar no PMPV</Link>;
+  const fechar = semLink ? null : <Link to={link} className={classesDoBotao("primary", "sm")}>Fechar no PMPV</Link>;
 
   if (carregando) {
     return (

@@ -134,7 +134,7 @@ export function ProvaRealRP({ periodo, estado, cardRef, aoMudar, className = "" 
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filtrar as notas">
                 {FILTROS.map((f) => (
                   <button key={f.chave} type="button" aria-pressed={filtro === f.chave} onClick={() => setFiltro(f.chave)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
                       filtro === f.chave
                         ? "border-sky-500/40 bg-white/[0.08] text-sky-300"
                         : "border-linha bg-white/[0.02] text-zinc-400 hover:border-linha-forte hover:text-zinc-200"}`}>

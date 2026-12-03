@@ -74,7 +74,7 @@ export function AguardandoAprovacao({ meses, versao, aoMudar, aoAplicar }: {
         <div role="alert" className="flex flex-wrap items-center gap-3 border border-linha bg-white/[0.03] px-4 py-2.5 text-sm text-zinc-300">
           <AlertTriangle size={16} className="shrink-0 text-amber-400" aria-hidden />
           <p className="min-w-0 flex-1">Não consegui conferir se há valores à frente para aprovar em {faixaDosMeses(meses)}. Nada foi gravado.</p>
-          <Button size="sm" variant="ghost" className="rounded-none!" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>
+          <Button size="sm" variant="ghost" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>
         </div>
       )}
 
@@ -85,7 +85,7 @@ export function AguardandoAprovacao({ meses, versao, aoMudar, aoAplicar }: {
             <b className="text-amber-400">{n === 1 ? "Outro trimestre" : `Outros ${n} trimestres`} com SR, PR ou PV desatualizado.</b>{" "}
             Não é o que está aberto aqui. Nada será gravado sem a sua aprovação.
           </p>
-          <Button variant="warning" size="sm" className="rounded-none!" onClick={() => setVerOutros(true)}>Ver e aprovar</Button>
+          <Button variant="warning" size="sm" onClick={() => setVerOutros(true)}>Ver e aprovar</Button>
         </div>
       )}
       {outros && verOutros && (

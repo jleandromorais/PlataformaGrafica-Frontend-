@@ -52,11 +52,11 @@ function Escolha({ opcoes, valor, onChange, rotulo }: {
   opcoes: { id: Fonte; texto: string }[]; valor: Fonte; onChange: (f: Fonte) => void; rotulo: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={rotulo} className="inline-flex rounded-lg border border-linha bg-white/[0.02] p-0.5">
+    <div role="radiogroup" aria-label={rotulo} className="inline-flex rounded-full border border-linha bg-white/[0.02] p-0.5">
       {opcoes.map((o) => (
         <button
           key={o.id} type="button" role="radio" aria-checked={valor === o.id} onClick={() => onChange(o.id)}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+          className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
             valor === o.id ? "bg-white/[0.1] text-white" : "text-zinc-400 hover:text-zinc-200"
           }`}
         >

@@ -182,7 +182,7 @@ function Seletor<T extends string | number>({ opcoes, valor, onChange, rotulo }:
           type="button"
           onClick={() => onChange(o)}
           aria-pressed={valor === o}
-          className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+          className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
             valor === o
               ? "border border-sky-500/40 bg-white/[0.08] text-sky-300"
               : "border border-linha bg-white/[0.02] text-zinc-400 hover:border-linha-forte hover:text-zinc-200"
@@ -926,7 +926,7 @@ export default function PMPVPage() {
                 {ABAS.map((a, i) => (
                   <button
                     key={a} type="button" role="tab" aria-selected={aba === a} onClick={() => setAba(a)}
-                    className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                       aba === a ? "border border-sky-500/40 bg-white/[0.08] text-sky-300"
                         : "border border-linha text-zinc-400 hover:text-zinc-200"
                     }`}

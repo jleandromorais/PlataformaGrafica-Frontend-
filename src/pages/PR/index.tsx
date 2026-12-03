@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, FileText, RefreshCw, Route } from "lucide-react";
 import { linkParaGravarPR } from "../../utils/gravarNoPainel";
 import { Button } from "../../components/ui/Button";
+import { classesBotaoIconeDiscreto } from "../../components/ui/estilosBotao";
 import { Alert } from "../../components/ui/Alert";
 import { brl, num } from "../../utils/format";
 import { apurarPR, gerarMinutaNotaTecnica, getPR } from "../../api";
@@ -134,19 +135,19 @@ export default function PRPage() {
         <section className={`${PANEL} flex flex-wrap items-center gap-4 p-5 sm:p-6`}>
           <div className="flex items-center gap-1">
             <button type="button" aria-label="Ano anterior" onClick={() => irPara(ano - 1, tri)}
-              className="rounded-md p-1.5 text-zinc-400 hover:bg-white/[0.05] hover:text-white">
+              className={classesBotaoIconeDiscreto("sm")}>
               <ChevronLeft size={16} />
             </button>
             <span className="w-14 text-center text-lg font-semibold tabular-nums text-white">{ano}</span>
             <button type="button" aria-label="Próximo ano" onClick={() => irPara(ano + 1, tri)}
-              className="rounded-md p-1.5 text-zinc-400 hover:bg-white/[0.05] hover:text-white">
+              className={classesBotaoIconeDiscreto("sm")}>
               <ChevronRight size={16} />
             </button>
           </div>
-          <div role="radiogroup" aria-label="Trimestre do PR" className="flex flex-wrap gap-1 rounded-lg bg-white/[0.03] p-1">
+          <div role="radiogroup" aria-label="Trimestre do PR" className="flex flex-wrap gap-1 rounded-[28px] bg-white/[0.03] p-1">
             {TRIMESTRES.map((t, i) => (
               <button key={t.label} type="button" role="radio" aria-checked={tri === i} onClick={() => irPara(ano, i)}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   tri === i ? "bg-pink-500/20 text-pink-200" : "text-zinc-400 hover:text-zinc-100"}`}>
                 {rotuloCurtoDoTrimestre(t.label)}
               </button>

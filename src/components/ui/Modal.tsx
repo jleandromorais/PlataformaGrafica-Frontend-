@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { X } from "lucide-react";
+import { classesBotaoIconeDiscreto } from "./estilosBotao";
 
 /** Janela no centro da tela, com fundo escurecido. Usa o <dialog> do navegador:
  * Esc fecha e o foco fica preso dentro dela sem código extra.
@@ -51,7 +52,7 @@ export function Modal({ aberto, onFechar, icone, titulo, children, rodape, volta
     >
       <div className="relative p-6">
         <button type="button" onClick={onFechar} aria-label="Fechar"
-          className="absolute right-3 top-3 rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-white/[0.05] hover:text-white">
+          className={classesBotaoIconeDiscreto("sm", "absolute right-3 top-3")}>
           <X size={16} />
         </button>
         {icone && (

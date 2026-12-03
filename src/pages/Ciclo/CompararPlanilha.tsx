@@ -288,7 +288,7 @@ export function CompararPlanilha({ meses, caminhos, arquivos, auditoria, aoInclu
               return (
                 <button key={m} type="button" onClick={() => abrirMes(m)} disabled={ocupado || semAba || planilhaRecusada} aria-pressed={aberto}
                   title={semAba ? `A planilha não tem aba de ${m}` : planilhaRecusada ? "Escolha outra planilha" : undefined}
-                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40 ${
                     aberto ? "border-sky-400/50 bg-sky-500/15 text-sky-100" : "border-white/[0.1] text-zinc-300 hover:border-sky-400/40 hover:text-white"}`}>
                   {status && (status.tem
                     ? <Check size={12} className="-ml-0.5 mr-1 inline text-emerald-300" aria-hidden />

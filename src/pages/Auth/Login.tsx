@@ -59,7 +59,7 @@ export default function LoginPage() {
           className="rounded-none! border-linha focus:border-primaria"
           icon={<Lock size={15} />} placeholder="Sua senha"
           value={senha} onChange={(e) => setSenha(e.target.value)} />
-        <Button type="submit" variant="solid" size="lg" loading={enviando} className="mt-1 w-full justify-center rounded-none! text-sm">Entrar</Button>
+        <Button type="submit" variant="solid" size="lg" loading={enviando} className="mt-1 w-full justify-center text-sm">Entrar</Button>
       </form>
     </AuthShell>
   );

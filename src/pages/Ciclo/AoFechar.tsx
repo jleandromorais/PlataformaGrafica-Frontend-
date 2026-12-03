@@ -42,12 +42,12 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
             </div>
             {tarifa.bloqueio ? (
               tarifa.bloqueio.rolarPara ? (
-                <Button variant="ghost" className="rounded-none!" onClick={() => irParaSecao(tarifa.bloqueio!.rolarPara!)}>{tarifa.bloqueio.rotulo}</Button>
+                <Button variant="ghost" onClick={() => irParaSecao(tarifa.bloqueio!.rolarPara!)}>{tarifa.bloqueio.rotulo}</Button>
               ) : (
-                <Link to={tarifa.bloqueio.link} className={classesDoBotao("ghost", "md", "rounded-none!")}>{tarifa.bloqueio.rotulo}</Link>
+                <Link to={tarifa.bloqueio.link} className={classesDoBotao("ghost", "md")}>{tarifa.bloqueio.rotulo}</Link>
               )
             ) : (
-              <Link to={tarifa.link} className={classesDoBotao("ghost", "md", "rounded-none!")}>Abrir o PMPV</Link>
+              <Link to={tarifa.link} className={classesDoBotao("ghost", "md")}>Abrir o PMPV</Link>
             )}
           </li>
         )}
@@ -100,7 +100,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
                 </p>
               </div>
               <div className="mt-4 border-t border-linha pt-3">
-                <Button variant="primary" size="sm" className="w-full justify-center rounded-none!" onClick={onGerarNT} disabled={gerandoNT}>
+                <Button variant="primary" size="sm" className="w-full justify-center" onClick={onGerarNT} disabled={gerandoNT}>
                   <Download size={14} aria-hidden />
                   {gerandoNT ? "Gerando…" : "Baixar minuta da NT"}
                 </Button>
@@ -123,7 +123,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
                 </p>
               </div>
               <div className="mt-4 border-t border-linha pt-3">
-                <Button variant="primary" size="sm" className="w-full justify-center rounded-none!" onClick={onGerarRelatorio} disabled={gerandoRelatorio}>
+                <Button variant="primary" size="sm" className="w-full justify-center" onClick={onGerarRelatorio} disabled={gerandoRelatorio}>
                   <Download size={14} aria-hidden />
                   {gerandoRelatorio ? "Gerando…" : "Baixar relatório do trimestre"}
                 </Button>
@@ -145,7 +145,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
                 </p>
               </div>
               <div className="mt-4 border-t border-linha pt-3">
-                <Link to="/excel-final" className={classesDoBotao("ghost", "sm", "w-full justify-center rounded-none!")}>
+                <Link to="/excel-final" className={classesDoBotao("ghost", "sm", "w-full justify-center")}>
                   Excel Final
                 </Link>
               </div>
