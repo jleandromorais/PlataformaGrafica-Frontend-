@@ -23,6 +23,7 @@ export function DetalheDoPMPV({ trimestres, cicloInicio }: { trimestres: Trimest
                 {mesCurto(v.mes)}: {v.pmpv ? num(v.pmpv, 4) : "falta"}
               </span>
             ))}
+            <span className="self-center text-xs text-rotulo">R$/m³</span>
           </span>
           <Link to={linkDoPMPV(cicloInicio, t.mesesQueFaltam[0] ?? t.mesesCobertos[0])}
             className={`inline-flex min-h-9 items-center px-1 text-sm font-medium transition-colors duration-160 ease-editorial ${
