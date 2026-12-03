@@ -25,7 +25,7 @@ import {
 import type { SRProposta, SRPropostaLinha, SituacaoCiclo } from "../../types";
 import { avisoSelicAberta } from "./proximoPasso";
 
-const PANEL = "border border-linha bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const tarifa = (v: number) => brl(v, 4);
 
 export function SRDoTrimestre({ meses, selic, onGravado }: {

@@ -30,7 +30,7 @@ import { auditarMes, type AuditoriaDoMes } from "./auditoriaDoMes"; // a funçã
 import { GravarMes } from "./GravarMes"; // o passo final: gravar o mês depois de conferir
 import { ID_DECISAO_FALTANTES, mesJaGravado } from "./gravarDoMes";
 // Classes de estilo do "cartão" da seção (filete editorial e fundo do painel), as mesmas do resto do Painel.
-const PANEL = "border border-linha bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 
 // Em que momento a seção está. Só um deles vale de cada vez:
 //   escolher     -> o usuário ainda está escolhendo planilha e mês

@@ -22,7 +22,7 @@ import { linkDoCiclo } from "../../utils/periodoNaUrl";
 import { faixaDosMeses } from "../../utils/rotulos";
 import type { PVTrimestre } from "../../types";
 
-const PANEL = "border border-linha bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const tarifa = (v: number) => num(v, 4);
 
 export function PVDoTrimestre({ pv, meses, mesesPR, carregando, onGravado }: {

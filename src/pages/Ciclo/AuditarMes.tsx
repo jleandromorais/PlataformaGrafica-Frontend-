@@ -207,7 +207,7 @@ export function AuditarMes({ meses, auditoria, planilha = null, onGravado }: {
         onChange={(e) => { escolherZip(e.target.files?.[0]); e.target.value = ""; }} />
 
       {ativo && (
-        <div id="auditar-mes-painel" className="mt-3 border border-linha bg-white/[0.02] p-4">
+        <div id="auditar-mes-painel" className="mt-3 rounded-lg border border-linha bg-white/[0.02] p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 ref={titulo} tabIndex={-1} className="font-display text-base font-extrabold tracking-[-0.01em] text-white outline-none">Auditar {ativo}</h3>
             <span className="font-rotulo text-xs text-rotulo">

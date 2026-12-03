@@ -57,7 +57,7 @@ export function ConferenciaDoMes({ meses, versao }: {
   const alertas = etapas.filter((x) => x.fora_do_normal || x.empresas_faltando.length > 0).length;
 
   return (
-    <section aria-labelledby="conferencia-mes-titulo" className="mt-5 border border-linha bg-white/[0.02] p-4">
+    <section aria-labelledby="conferencia-mes-titulo" className="mt-5 rounded-lg border border-linha bg-white/[0.02] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="conferencia-mes-titulo" className="font-display text-base font-extrabold tracking-[-0.01em] text-white">Conferência do mês</h3>
         <div role="group" aria-label="Mês da conferência" className={GRUPO_SEGMENTO}>

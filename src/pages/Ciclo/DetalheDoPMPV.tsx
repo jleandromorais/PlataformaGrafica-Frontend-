@@ -18,7 +18,7 @@ export function DetalheDoPMPV({ trimestres, cicloInicio }: { trimestres: Trimest
           </span>
           <span className="flex flex-wrap gap-2">
             {t.valores.map((v) => (
-              <span key={v.mes} className={`border px-2.5 py-1 font-rotulo text-xs tabular-nums ${
+              <span key={v.mes} className={`rounded-md border px-2.5 py-1 font-rotulo text-xs tabular-nums ${
                 v.pmpv ? "border-emerald-400/30 text-zinc-200" : "border-linha text-rotulo"}`}>
                 {mesCurto(v.mes)}: {v.pmpv ? num(v.pmpv, 4) : "falta"}
               </span>

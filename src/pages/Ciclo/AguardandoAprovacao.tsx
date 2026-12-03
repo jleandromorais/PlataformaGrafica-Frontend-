@@ -71,7 +71,7 @@ export function AguardandoAprovacao({ meses, versao, aoMudar, aoAplicar }: {
       )}
 
       {falhou && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 border border-linha bg-white/[0.03] px-4 py-2.5 text-sm text-zinc-300">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-linha bg-white/[0.03] px-4 py-2.5 text-sm text-zinc-300">
           <AlertTriangle size={16} className="shrink-0 text-amber-400" aria-hidden />
           <p className="min-w-0 flex-1">Não consegui conferir se há valores à frente para aprovar em {faixaDosMeses(meses)}. Nada foi gravado.</p>
           <Button size="sm" variant="ghost" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>

@@ -448,7 +448,7 @@ export function ProcessarTrimestre({
   };
 
   return (
-    <div className="mt-5 border border-linha bg-white/[0.02] p-4 sm:p-5">
+    <div className="mt-5 rounded-lg border border-linha bg-white/[0.02] p-4 sm:p-5">
       <h3 className="font-display text-lg font-extrabold leading-6 tracking-[-0.01em] text-white">
         {fase === "previa" ? `Processar ${meses[0]} a ${meses[2]}` : fase === "fim" ? "Pronto" : fase === "revisao" ? "Confira antes de gravar" : "Processando…"}
       </h3>
