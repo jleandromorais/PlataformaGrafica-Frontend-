@@ -49,3 +49,31 @@ export function descreverTarifaMedia(t: TarifaMedia): TarifaMediaDescrita {
   });
   return { linhas, cruzaAno: t.cruza_ano, motivo: frase(t.motivo), aviso: frase(t.aviso) };
 }
+
+export interface ParteDaTarifa {
+  rotulo: string;
+  /** "2,4453" ou, no PR, com sinal sempre visível ("−0,0069", "+0,0135"). */
+  valor: string;
+  /** Operador que vem ANTES da parte (a primeira não tem). */
+  operador?: "+" | "=";
+  /** A parte que é resultado (PV e tarifa média) ganha destaque. */
+  resultado?: boolean;
+}
+
+const comSinal = (v: number) => (v > 0 ? `+${num(v, 4)}` : num(v, 4));
+
+/** A conta da placa "Composição da tarifa média": PMPV + PR = PV + MB = Tarifa média. Só monta o que o back
+ * mandou (PV gravado e a tarifa de uma linha); não soma nada. Null quando falta alguma parte ou quando o PV
+ * gravado do cartão não é o mesmo do PV do trimestre (aí a conta mostrada não fecharia). */
+export function composicaoDaTarifa(pvSalvo: { pmpv: number; pr: number; pv: number } | null | undefined,
+  pvDaTarifa: number | null, linha: LinhaDaTarifa): ParteDaTarifa[] | null {
+  if (!pvSalvo || pvDaTarifa === null || Math.abs(pvSalvo.pv - pvDaTarifa) > 1e-9) return null;
+  if (linha.mb === null || linha.tarifa === null) return null;
+  return [
+    { rotulo: "PMPV", valor: num(pvSalvo.pmpv, 4) },
+    { rotulo: "PR", valor: comSinal(pvSalvo.pr), operador: "+" },
+    { rotulo: "PV", valor: num(pvSalvo.pv, 4), operador: "=", resultado: true },
+    { rotulo: "MB", valor: linha.mb, operador: "+" },
+    { rotulo: "Tarifa média", valor: linha.tarifa, operador: "=", resultado: true },
+  ];
+}

@@ -241,7 +241,7 @@ function etapas(d: Dados, meses: string[], mesesPR: string[], auditarMes: ReactN
       detalhe: !d.pr ? <span>Não consegui calcular agora: abra a tela PR para ver o motivo.</span> : d.pr.pendencias.length ? (
         <span>{d.pr.pendencias.join(" ")}</span>
       ) : (
-        <span>Calculado {num(d.pr.pr, 4)} · {d.prSalvo === null ? "ainda não salvo" : prDifere ? `salvo ${num(d.prSalvo, 4)} (diferente — salve de novo)` : "salvo"}</span>
+        <span>Calculado {num(d.pr.pr, 4)} R$/m³ · {d.prSalvo === null ? "ainda não salvo" : prDifere ? `salvo ${num(d.prSalvo, 4)} R$/m³ (diferente — salve de novo)` : "salvo"}</span>
       ),
     },
     {
@@ -249,7 +249,7 @@ function etapas(d: Dados, meses: string[], mesesPR: string[], auditarMes: ReactN
       link: linkDoCiclo(rotaDaEtapa("pv"), meses[0], trimestrePR),
       situacao: !d.pv ? "falta" : !d.pv.salvo || pvDifere ? "atencao" : "ok",
       detalhe: !d.pv ? <span>Não consegui consultar agora: abra a tela PV para ver o motivo.</span> : (
-        <span>Atual {num(d.pv.pv, 4)} · {!d.pv.salvo ? "ainda não salvo" : pvDifere ? `salvo ${num(d.pv.salvo.pv, 4)} (diferente — salve de novo)` : "salvo"}</span>
+        <span>Atual {num(d.pv.pv, 4)} R$/m³ · {!d.pv.salvo ? "ainda não salvo" : pvDifere ? `salvo ${num(d.pv.salvo.pv, 4)} R$/m³ (diferente — salve de novo)` : "salvo"}</span>
       ),
     },
     // Passo 5 do roteiro: só leitura aqui; a tarifa média (PV + MB) se fecha no PMPV.
@@ -394,7 +394,7 @@ export default function CicloPage() {
   const listaLocal = dados ? etapas(dados, meses, mesesPR,
     <AuditarMes key={meses[0]} meses={meses} auditoria={dados.auditoria} planilha={planilhaRel} onGravado={aoGravarPasso} />,
     mesesScgDivergentes.length ? <DivergenciaSCG meses={mesesScgDivergentes} cicloInicio={meses[0]} versao={versao} /> : null,
-    <TarifaMediaDoCiclo semLink trimestre={`${mesesPR[0]}_${mesesPR[2]}`} versao={versao} link={linkDoPMPV(meses[0], mesesPR[0])} />) : [];
+    <TarifaMediaDoCiclo semLink trimestre={`${mesesPR[0]}_${mesesPR[2]}`} versao={versao} link={linkDoPMPV(meses[0], mesesPR[0])} pvSalvo={dados.pv?.salvo} />) : [];
   // Back novo: o estado de cada passo vem de GET /ciclo/situacao (campo `etapas`). Sem o campo (back antigo) ou com ele
   // estranho, vale o cálculo local de sempre. Os detalhes de cada passo (valores por mês) continuam vindo do que o Painel leu.
   const lista = aplicarEtapasDoBack(listaLocal, etapasDoBack(dados?.situacao));
@@ -734,8 +734,17 @@ export default function CicloPage() {
                   <FolderOpen size={16} className="text-rotulo" aria-hidden /> Processar a pasta{" "}
                   <span className="font-rotulo text-xs font-normal text-rotulo">(passos 2 a 5)</span>
                 </h2>
-                <p className="mt-1.5 text-sm text-zinc-400">Arraste a pasta <b>{nomePasta}</b>. Ao arrastar, só os nomes são lidos, aqui no navegador. Os arquivos só seguem para o servidor quando você clicar em Processar (ou em Comparar com a planilha), e nada é gravado sem a sua confirmação.</p>
-                <p className="mt-2 text-sm text-zinc-400">Feito junto, num Processar só: Auditoria CGR, CGF, RET e RP (passos 2 a 5). Você escolhe o que enviar e confere tudo antes de gravar.</p>
+                <p className="mt-1.5 text-sm text-zinc-300">Arraste a pasta <b>{nomePasta}</b>: os passos 2 a 5 saem num Processar só, e nada é gravado sem a sua confirmação.</p>
+                <details className="group mt-2 text-sm text-zinc-400">
+                  <summary className="inline-flex min-h-9 cursor-pointer list-none items-center text-rotulo transition-colors duration-160 ease-editorial hover:text-white [&::-webkit-details-marker]:hidden">
+                    Como funciona?
+                  </summary>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    <li>Ao arrastar, só os nomes dos arquivos são lidos, aqui no navegador.</li>
+                    <li>Os arquivos só seguem para o servidor quando você clica em Processar (ou em Comparar com a planilha).</li>
+                    <li>Num Processar só: Auditoria CGR, CGF, RET e RP. Você escolhe o que enviar e confere tudo antes de gravar.</li>
+                  </ul>
+                </details>
                 <div className="mt-4">
                   <AreaSoltarPasta texto={`Arraste aqui a pasta ${nomePasta} (ou outra do ano)`} onSoltar={soltar} desabilitado={ocupadoPasta}>
                     {/* Sem "Escolher a pasta" de propósito: o seletor de pasta do sistema faz o Chrome abrir

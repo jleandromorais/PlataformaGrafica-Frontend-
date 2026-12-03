@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TarifaMedia } from "../../types";
-import { descreverTarifaMedia, faixaDaChave } from "./tarifaMedia";
+import { composicaoDaTarifa, descreverTarifaMedia, faixaDaChave } from "./tarifaMedia";
 
 const base: TarifaMedia = {
   trimestre: "Fev/2026_Abr/2026", chave_pv: "Fev - Abr/2026", pv_gravado: 2.0944,
@@ -57,5 +57,33 @@ describe("descreverTarifaMedia", () => {
     const d = descreverTarifaMedia({ ...base, tarifas: [] });
     expect(d.linhas).toHaveLength(1);
     expect(d.linhas[0].tarifa).toBeNull();
+  });
+});
+
+describe("composicaoDaTarifa", () => {
+  const linha = { ano: 2026, origem: "", mb: "0,5410", tarifa: "2,9794" };
+  const salvo = { pmpv: 2.4453, pr: -0.0069, pv: 2.4384 };
+
+  it("monta a conta da placa: PMPV + PR = PV + MB = Tarifa", () => {
+    expect(composicaoDaTarifa(salvo, 2.4384, linha)).toEqual([
+      { rotulo: "PMPV", valor: "2,4453" },
+      { rotulo: "PR", valor: "−0,0069", operador: "+" },
+      { rotulo: "PV", valor: "2,4384", operador: "=", resultado: true },
+      { rotulo: "MB", valor: "0,5410", operador: "+" },
+      { rotulo: "Tarifa média", valor: "2,9794", operador: "=", resultado: true },
+    ]);
+  });
+
+  it("PR positivo aparece com +", () => {
+    const partes = composicaoDaTarifa({ pmpv: 2.3597, pr: 0.0135, pv: 2.3732 }, 2.3732, { ...linha, tarifa: "2,9142" });
+    expect(partes?.[1].valor).toBe("+0,0135");
+  });
+
+  it("sem PV gravado, sem MB ou com PV diferente do da tarifa: não mostra a conta", () => {
+    expect(composicaoDaTarifa(null, 2.4384, linha)).toBeNull();
+    expect(composicaoDaTarifa(salvo, null, linha)).toBeNull();
+    expect(composicaoDaTarifa(salvo, 2.5, linha)).toBeNull();
+    expect(composicaoDaTarifa(salvo, 2.4384, { ...linha, mb: null })).toBeNull();
+    expect(composicaoDaTarifa(salvo, 2.4384, { ...linha, tarifa: null })).toBeNull();
   });
 });
