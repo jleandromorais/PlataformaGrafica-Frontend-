@@ -54,7 +54,7 @@ export function SeletorArquivos({ arquivos, onChange, accept, titulo, dica, etiq
                 type="button" disabled={desabilitado}
                 onClick={() => onChange(arquivos.filter((x) => x !== a))}
                 aria-label={`Remover ${a.name}`}
-                className="rounded p-0.5 text-zinc-600 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                className="-my-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
               >
                 <X size={14} />
               </button>

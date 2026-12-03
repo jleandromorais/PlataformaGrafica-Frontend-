@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { Sidebar, Brand } from "./Sidebar";
+import { classesBotaoIconeDiscreto } from "../ui/estilosBotao";
 import { SiglasDaTela } from "../ui/Sigla";
 
 export function Layout() {
@@ -41,7 +42,7 @@ export function Layout() {
             onClick={() => setMenuAberto(true)}
             aria-label="Abrir menu"
             aria-expanded={menuAberto}
-            className="-ml-1 p-2 text-zinc-400 transition-colors duration-160 ease-editorial hover:bg-white/[0.05] hover:text-white"
+            className={classesBotaoIconeDiscreto("md", "-ml-1")}
           >
             <Menu size={20} />
           </button>

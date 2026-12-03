@@ -52,7 +52,7 @@ import type {
 } from "../../types";
 import { MODULOS } from "../../components/layout/modulos";
 import { Button } from "../../components/ui/Button";
-import { classesDoBotao } from "../../components/ui/estilosBotao";
+import { classesBotaoIconeDiscreto, classesDoBotao, classesSegmento, GRUPO_SEGMENTO } from "../../components/ui/estilosBotao";
 import { DivergenciaSCG } from "./DivergenciaSCG";
 import { calcularProximoPasso, proximoDoBack, type ChavePasso, type DestinoBloqueio } from "./proximoPasso";
 import { alertaDoRP, valorDoRP } from "./rpDoMes";
@@ -61,7 +61,7 @@ import { escolherPlanilha, planilhaDoTrimestre, type PlanilhaEscolhida } from ".
 import { useMudancasDaTrilha } from "./animacaoDaTrilha";
 
 // Estilo editorial (mesmos tokens do Dashboard em index.css): superfícies retas e filetes de 1px.
-const PANEL = "border border-linha bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const SECAO_PASSO = "border-t border-linha-forte pt-5 sm:pt-6 transition-colors duration-160 ease-editorial";
 const numPasso = (n: number | null) => (n == null ? "" : String(n).padStart(2, "0"));
 const SELO_SITUACAO: Record<Situacao, { texto: string; classe: string }> = {
@@ -163,7 +163,7 @@ function porMes<T extends { periodo: string }>(lista: T[], meses: string[], valo
   const alertas = linhas.map(({ l }) => (l && alerta ? alerta(l) : null));
   const faltam = linhas.filter(({ l }) => !l).length;
   const chip = (l: T | undefined, i: number) =>
-    `border px-2.5 py-1 font-rotulo text-xs tabular-nums transition-colors duration-160 ease-editorial ${
+    `rounded-md border px-2.5 py-1 font-rotulo text-xs tabular-nums transition-colors duration-160 ease-editorial ${
       !l ? "border-linha text-rotulo" : alertas[i] ? "border-amber-400/40 text-amber-200" : "border-emerald-400/30 text-zinc-200"}`;
   return {
     situacao: faltam ? "falta" : alertas.some(Boolean) ? "atencao" : "ok",
@@ -592,16 +592,16 @@ export default function CicloPage() {
             <span>{e.titulo}</span>
           </h2>
           <span className="ml-auto flex items-center gap-2.5">
-            <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 font-rotulo text-xs font-medium ${selo.classe}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-rotulo text-xs font-medium ${selo.classe}`}>
               <span aria-hidden className="inline-flex">{ICONE[e.situacao]}</span>
               <span>{selo.texto}</span>
             </span>
             {bloqueio ? (
-              <Link to={linkDoDestino(bloqueio.destino)} className={classesDoBotao("ghost", "md", "rounded-none!")}>
+              <Link to={linkDoDestino(bloqueio.destino)} className={classesDoBotao("ghost", "md")}>
                 {bloqueio.destino === "pmpv_novo" ? `Abrir o PMPV de ${mesesPR[0].split("/")[0]} a ${mesesPR[2].split("/")[0]}` : ROTULO_DESTINO[bloqueio.destino]}
               </Link>
             ) : vaiParaTela ? (
-              <Link to={e.link} className={classesDoBotao(e.situacao === "ok" ? "ghost" : "primary", "md", "rounded-none!")}>{e.situacao === "ok" ? "Ver" : PASSOS_DA_PASTA.includes(e.chave) && e.chave !== "auditoria" ? `Abrir a tela avulsa do ${etapaDaChave(e.chave).sigla}` : "Fazer agora"}</Link>
+              <Link to={e.link} className={classesDoBotao(e.situacao === "ok" ? "ghost" : "primary", "md")}>{e.situacao === "ok" ? "Ver" : PASSOS_DA_PASTA.includes(e.chave) && e.chave !== "auditoria" ? `Abrir a tela avulsa do ${etapaDaChave(e.chave).sigla}` : "Fazer agora"}</Link>
             ) : null}
           </span>
         </div>
@@ -639,20 +639,17 @@ export default function CicloPage() {
         {/* Topo: o trimestre e o andamento. Tudo abaixo depende dele. */}
         <section style={{ animationDelay: "40ms" }}
           className="animate-entrada flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-linha-forte py-3">
-          <div className="flex items-center border border-linha">
+          <div className="flex items-center gap-1 rounded-full border border-linha p-1">
             <button type="button" aria-label="Ano anterior" onClick={() => irPara(ano - 1, tri)}
-              className="flex min-h-11 min-w-11 items-center justify-center text-rotulo transition-colors duration-160 ease-editorial hover:bg-white/[0.05] hover:text-white"><ChevronLeft size={16} /></button>
-            <span className="w-16 border-x border-linha text-center font-display text-lg font-extrabold tabular-nums text-white">{ano}</span>
+              className={classesBotaoIconeDiscreto("md")}><ChevronLeft size={16} /></button>
+            <span className="w-14 text-center font-display text-lg font-extrabold tabular-nums text-white">{ano}</span>
             <button type="button" aria-label="Próximo ano" onClick={() => irPara(ano + 1, tri)}
-              className="flex min-h-11 min-w-11 items-center justify-center text-rotulo transition-colors duration-160 ease-editorial hover:bg-white/[0.05] hover:text-white"><ChevronRight size={16} /></button>
+              className={classesBotaoIconeDiscreto("md")}><ChevronRight size={16} /></button>
           </div>
-          <div role="radiogroup" aria-label="Trimestre civil apurado" className="flex flex-wrap divide-x divide-linha border border-linha">
+          <div role="radiogroup" aria-label="Trimestre civil apurado" className={GRUPO_SEGMENTO}>
             {TRIMESTRES.map((t, i) => (
               <button key={t} type="button" role="radio" aria-checked={tri === i} onClick={() => irPara(ano, i)}
-                className={`relative min-h-11 px-3.5 py-2 font-rotulo text-xs font-medium transition-colors duration-160 ease-editorial ${
-                  tri === i
-                    ? "bg-white/[0.04] text-white before:absolute before:inset-x-0 before:bottom-0 before:h-0.5 before:bg-primaria"
-                    : "text-rotulo hover:bg-white/[0.03] hover:text-zinc-100"}`}>{t}</button>
+                className={classesSegmento(tri === i, "min-h-10")}>{t}</button>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-rotulo text-xs text-rotulo lg:ml-auto">
@@ -661,8 +658,8 @@ export default function CicloPage() {
               <b className="font-medium text-zinc-200">{rotuloDoPeriodo(mesesPR, "ciclo")}</b>
             </p>
             {dados && !carregando && (
-              <span className="inline-flex items-center gap-2 border border-linha bg-white/[0.03] px-2.5 py-1 font-rotulo text-xs font-medium tabular-nums text-zinc-200">
-                <span aria-hidden className="h-0.5 w-12 overflow-hidden bg-linha-forte">
+              <span className="inline-flex items-center gap-2 rounded-full border border-linha bg-white/[0.03] px-3 py-1 font-rotulo text-xs font-medium tabular-nums text-zinc-200">
+                <span aria-hidden className="h-0.5 w-12 overflow-hidden rounded-full bg-linha-forte">
                   <span
                     className="block h-full bg-primaria transition-[width] duration-300 ease-editorial"
                     style={{ width: `${contaveis.length ? Math.round((prontas / contaveis.length) * 100) : 0}%` }}
@@ -684,7 +681,7 @@ export default function CicloPage() {
 
         {/* Trilha: índice fixo no topo da área que rola. Clicar rola até o passo; o passo à vista fica marcado. */}
         <nav ref={trilhaRef} aria-label="Passos do trimestre" style={{ animationDelay: "120ms" }}
-          className="animate-entrada sticky top-0 z-20 overflow-hidden border-y border-linha-forte bg-canvas/95 backdrop-blur-sm">
+          className="animate-entrada sticky top-0 z-20 overflow-hidden rounded-xl border border-linha-forte bg-canvas/95 backdrop-blur-sm">
           {carregando ? (
             <EsqueletoEtapas />
           ) : (
@@ -701,7 +698,7 @@ export default function CicloPage() {
                         aberto
                           ? "border-t-primaria bg-white/[0.04] text-white"
                           : `${e.situacao === "ok" ? "border-t-emerald-400/50" : "border-t-transparent"} text-zinc-300 hover:bg-white/[0.03]`}`}>
-                      <span className="flex w-full items-center gap-2 font-rotulo text-xs tabular-nums text-rotulo">
+                      <span className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-rotulo text-xs tabular-nums text-rotulo">
                         {numPasso(numeroDaEtapa(e.chave))}
                         {/* key: o ícone remonta ao mudar de situação; a classe só vale para quem acabou de ficar pronto. */}
                         <span key={e.situacao} className={`inline-flex ${mudancas.concluidosAgora.includes(e.chave) ? "animate-marca-check" : ""}`}>
@@ -709,7 +706,7 @@ export default function CicloPage() {
                         </span>
                         {bloqueio && <Lock size={13} className="shrink-0 text-amber-300" aria-label="Bloqueado" />}
                         {ehProximo && (
-                          <span className={`border border-primaria/40 bg-sky-500/15 px-1.5 py-0.5 font-rotulo text-[0.6875rem] font-medium text-sky-200 ${mudancas.proximoMudou ? "animate-pulso-unico" : ""}`}>
+                          <span className={`rounded-full border border-primaria/40 bg-sky-500/15 px-2 py-0.5 font-rotulo text-[0.6875rem] font-medium text-sky-200 ${mudancas.proximoMudou ? "animate-pulso-unico" : ""}`}>
                             Próximo<span className="sr-only"> (próximo passo)</span>
                           </span>
                         )}
@@ -744,7 +741,7 @@ export default function CicloPage() {
                     {/* Sem "Escolher a pasta" de propósito: o seletor de pasta do sistema faz o Chrome abrir
                         o aviso "Quer carregar N ficheiros para este site?", que nenhum site consegue esconder
                         nem estilizar. Arrastar ou usar o .zip não dispara esse aviso. */}
-                    <Button variant="primary" className="rounded-none!" ref={botaoZip} onClick={() => inputZip.current?.click()} disabled={ocupadoPasta}>
+                    <Button variant="primary" ref={botaoZip} onClick={() => inputZip.current?.click()} disabled={ocupadoPasta}>
                       <FileArchive size={16} aria-hidden /> ou escolha o .zip da pasta
                     </Button>
                     <input ref={inputZip} type="file" accept=".zip,application/zip" className="hidden" tabIndex={-1} aria-hidden
@@ -823,9 +820,9 @@ function EsqueletoEtapas() {
       <span className="sr-only">Consultando os passos do trimestre…</span>
       {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
         <div key={i} className="space-y-2 px-3 py-4">
-          <Skeleton className="h-4 w-10 rounded-none!" />
-          <Skeleton className="h-4 w-3/4 rounded-none!" />
-          <Skeleton className="h-3 w-full rounded-none!" />
+          <Skeleton className="h-4 w-10" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-3 w-full" />
         </div>
       ))}
     </div>

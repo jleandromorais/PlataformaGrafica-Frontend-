@@ -23,7 +23,7 @@ import { linkDoCiclo } from "../../utils/periodoNaUrl";
 import { faixaDosMeses } from "../../utils/rotulos";
 import type { PRApuracao } from "../../types";
 
-const PANEL = "border border-linha bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const tarifa = (v: number) => num(v, 4);
 const cor = (v: number) => (v > 0 ? "text-emerald-300" : v < 0 ? "text-red-300" : "text-zinc-300");
 
@@ -142,10 +142,10 @@ export function PRDoTrimestre({ apuracao, prSalvo, meses, mesesPR, carregando, o
           <p className={`mt-3 font-rotulo text-xs ${substitui ? "text-amber-300" : "text-rotulo"}`}>PR {gravadoTxt}.</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button variant="solid" className="rounded-none!" ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
+            <Button variant="solid" ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
               {gravando ? "Gravando…" : `Gravar o ${rotulo}`}
             </Button>
-            <Link to={linkDoCiclo("/pr", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md", "rounded-none!")}>
+            <Link to={linkDoCiclo("/pr", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md")}>
               Ver a conta e o histórico do PR
             </Link>
           </div>

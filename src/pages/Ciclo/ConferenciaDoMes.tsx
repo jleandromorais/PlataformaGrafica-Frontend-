@@ -9,6 +9,7 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { getConferenciaDoMes } from "../../api";
 import { mensagemDeErro } from "../../api/client";
 import { EsqueletoLista } from "../../components/ui/EsqueletoLista";
+import { classesSegmento, GRUPO_SEGMENTO } from "../../components/ui/estilosBotao";
 import { brl, num } from "../../utils/format";
 import type { ConferenciaDoMes as Conferencia, EtapaDaConferencia } from "../../types";
 
@@ -56,16 +57,13 @@ export function ConferenciaDoMes({ meses, versao }: {
   const alertas = etapas.filter((x) => x.fora_do_normal || x.empresas_faltando.length > 0).length;
 
   return (
-    <section aria-labelledby="conferencia-mes-titulo" className="mt-5 border border-linha bg-white/[0.02] p-4">
+    <section aria-labelledby="conferencia-mes-titulo" className="mt-5 rounded-lg border border-linha bg-white/[0.02] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="conferencia-mes-titulo" className="font-display text-base font-extrabold tracking-[-0.01em] text-white">Conferência do mês</h3>
-        <div role="group" aria-label="Mês da conferência" className="flex divide-x divide-linha border border-linha">
+        <div role="group" aria-label="Mês da conferência" className={GRUPO_SEGMENTO}>
           {meses.map((m) => (
             <button key={m} type="button" aria-pressed={m === mes} onClick={() => setMes(m)}
-              className={`relative px-3 py-1.5 font-rotulo text-xs font-medium transition-colors duration-160 ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
-                m === mes
-                  ? "bg-white/[0.05] text-white before:absolute before:inset-x-0 before:bottom-0 before:h-0.5 before:bg-primaria"
-                  : "text-rotulo hover:bg-white/[0.03] hover:text-white"}`}>
+              className={classesSegmento(m === mes)}>
               {m.split("/")[0]}
             </button>
           ))}

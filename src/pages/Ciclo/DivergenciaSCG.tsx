@@ -37,7 +37,7 @@ export function DivergenciaSCG({ meses, cicloInicio, versao }: { meses: string[]
     return (
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Alert variant="error" className="min-w-0 flex-1">{erro}</Alert>
-        <Button variant="ghost" size="sm" className="rounded-none!" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>
+        <Button variant="ghost" size="sm" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>
       </div>
     );
   }
@@ -45,8 +45,8 @@ export function DivergenciaSCG({ meses, cicloInicio, versao }: { meses: string[]
     return (
       <div role="status" className="mt-3 space-y-2">
         <span className="sr-only">Comparando o SCG gravado com os módulos…</span>
-        <Skeleton className="h-4 w-3/5 rounded-none!" />
-        <Skeleton className="h-16 w-full rounded-none!" />
+        <Skeleton className="h-4 w-3/5" />
+        <Skeleton className="h-16 w-full" />
       </div>
     );
   }

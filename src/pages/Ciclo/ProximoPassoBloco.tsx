@@ -39,10 +39,10 @@ export function ProximoPassoBloco({ bloco, detalheDoErro, onAcao }: {
     return (
       <section role="status" aria-label="Próximo passo" className={`${moldura} border-l-linha-forte`}>
         <span className="sr-only">Vendo qual é o próximo passo…</span>
-        <Skeleton className="h-3 w-40 rounded-none!" />
-        <Skeleton className="mt-3 h-6 w-2/3 rounded-none!" />
-        <Skeleton className="mt-3 h-4 w-full max-w-xl rounded-none!" />
-        <Skeleton className="mt-5 h-11 w-56 rounded-none!" />
+        <Skeleton className="h-3 w-40" />
+        <Skeleton className="mt-3 h-6 w-2/3" />
+        <Skeleton className="mt-3 h-4 w-full max-w-xl" />
+        <Skeleton className="mt-5 h-11 w-56 rounded-full" />
       </section>
     );
   }
@@ -73,11 +73,11 @@ export function ProximoPassoBloco({ bloco, detalheDoErro, onAcao }: {
       {acao && (
         <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-3">
           {acao && (acao.tipo === "link" ? (
-            <Link to={acao.alvo} className={classesDoBotao("solid", "lg", "w-full rounded-none! sm:w-auto")}>
+            <Link to={acao.alvo} className={classesDoBotao("solid", "lg", "w-full sm:w-auto")}>
               {acao.rotulo}<ArrowRight size={16} aria-hidden />
             </Link>
           ) : (
-            <Button variant="solid" size="lg" className="w-full rounded-none! sm:w-auto" onClick={() => onAcao(acao)}>
+            <Button variant="solid" size="lg" className="w-full sm:w-auto" onClick={() => onAcao(acao)}>
               {acao.rotulo}<ArrowRight size={16} aria-hidden />
             </Button>
           ))}

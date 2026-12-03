@@ -30,7 +30,7 @@ import { auditarMes, type AuditoriaDoMes } from "./auditoriaDoMes"; // a funçã
 import { GravarMes } from "./GravarMes"; // o passo final: gravar o mês depois de conferir
 import { ID_DECISAO_FALTANTES, mesJaGravado } from "./gravarDoMes";
 // Classes de estilo do "cartão" da seção (filete editorial e fundo do painel), as mesmas do resto do Painel.
-const PANEL = "border border-linha bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 
 // Em que momento a seção está. Só um deles vale de cada vez:
 //   escolher     -> o usuário ainda está escolhendo planilha e mês
@@ -288,7 +288,7 @@ export function CompararPlanilha({ meses, caminhos, arquivos, auditoria, aoInclu
               return (
                 <button key={m} type="button" onClick={() => abrirMes(m)} disabled={ocupado || semAba || planilhaRecusada} aria-pressed={aberto}
                   title={semAba ? `A planilha não tem aba de ${m}` : planilhaRecusada ? "Escolha outra planilha" : undefined}
-                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40 ${
                     aberto ? "border-sky-400/50 bg-sky-500/15 text-sky-100" : "border-white/[0.1] text-zinc-300 hover:border-sky-400/40 hover:text-white"}`}>
                   {status && (status.tem
                     ? <Check size={12} className="-ml-0.5 mr-1 inline text-emerald-300" aria-hidden />

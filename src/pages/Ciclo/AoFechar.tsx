@@ -23,7 +23,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
   carregando: boolean;
 }) {
   return (
-    <section id={ID_ENTREGAS} aria-labelledby="ao-fechar-titulo" className="scroll-mt-4 overflow-hidden border border-linha bg-panel">
+    <section id={ID_ENTREGAS} aria-labelledby="ao-fechar-titulo" className="scroll-mt-4 overflow-hidden rounded-xl border border-linha bg-panel">
       <h2 id="ao-fechar-titulo" className="border-b border-linha-forte px-5 py-4 font-display text-lg font-extrabold leading-6 tracking-[-0.01em] text-white">Ao fechar</h2>
       <ul className="divide-y divide-linha">
         {!carregando && (
@@ -42,12 +42,12 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
             </div>
             {tarifa.bloqueio ? (
               tarifa.bloqueio.rolarPara ? (
-                <Button variant="ghost" className="rounded-none!" onClick={() => irParaSecao(tarifa.bloqueio!.rolarPara!)}>{tarifa.bloqueio.rotulo}</Button>
+                <Button variant="ghost" onClick={() => irParaSecao(tarifa.bloqueio!.rolarPara!)}>{tarifa.bloqueio.rotulo}</Button>
               ) : (
-                <Link to={tarifa.bloqueio.link} className={classesDoBotao("ghost", "md", "rounded-none!")}>{tarifa.bloqueio.rotulo}</Link>
+                <Link to={tarifa.bloqueio.link} className={classesDoBotao("ghost", "md")}>{tarifa.bloqueio.rotulo}</Link>
               )
             ) : (
-              <Link to={tarifa.link} className={classesDoBotao("ghost", "md", "rounded-none!")}>Abrir o PMPV</Link>
+              <Link to={tarifa.link} className={classesDoBotao("ghost", "md")}>Abrir o PMPV</Link>
             )}
           </li>
         )}
@@ -62,7 +62,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
                 </p>
               </div>
             </div>
-            <div className={`border px-3 py-1.5 font-rotulo text-xs ${
+            <div className={`rounded-lg border px-3 py-1.5 font-rotulo text-xs ${
               planilha
                 ? "border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-300"
                 : "border-amber-500/30 bg-amber-500/[0.06] text-amber-200"
@@ -84,12 +84,12 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-px border border-linha bg-linha md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-linha bg-linha md:grid-cols-3">
             <article className="flex flex-col justify-between bg-panel p-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-rotulo text-xs text-rotulo">01 · Word oficial</span>
-                  <span className="border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.docx</span>
+                  <span className="rounded-md border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.docx</span>
                 </div>
                 <h3 className="mt-2 flex items-center gap-2 font-display text-sm font-bold text-zinc-100">
                   <FileText size={15} className="shrink-0 text-acento-texto" aria-hidden />
@@ -100,7 +100,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
                 </p>
               </div>
               <div className="mt-4 border-t border-linha pt-3">
-                <Button variant="primary" size="sm" className="w-full justify-center rounded-none!" onClick={onGerarNT} disabled={gerandoNT}>
+                <Button variant="primary" size="sm" className="w-full justify-center" onClick={onGerarNT} disabled={gerandoNT}>
                   <Download size={14} aria-hidden />
                   {gerandoNT ? "Gerando…" : "Baixar minuta da NT"}
                 </Button>
@@ -111,7 +111,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-rotulo text-xs text-rotulo">02 · Auditoria executiva</span>
-                  <span className="border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.docx</span>
+                  <span className="rounded-md border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.docx</span>
                 </div>
                 <h3 className="mt-2 flex items-center gap-2 font-display text-sm font-bold text-zinc-100">
                   <FileText size={15} className="shrink-0 text-acento-texto" aria-hidden />
@@ -123,7 +123,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
                 </p>
               </div>
               <div className="mt-4 border-t border-linha pt-3">
-                <Button variant="primary" size="sm" className="w-full justify-center rounded-none!" onClick={onGerarRelatorio} disabled={gerandoRelatorio}>
+                <Button variant="primary" size="sm" className="w-full justify-center" onClick={onGerarRelatorio} disabled={gerandoRelatorio}>
                   <Download size={14} aria-hidden />
                   {gerandoRelatorio ? "Gerando…" : "Baixar relatório do trimestre"}
                 </Button>
@@ -134,7 +134,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-rotulo text-xs text-rotulo">03 · Planilha consolidada</span>
-                  <span className="border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.xlsx</span>
+                  <span className="rounded-md border border-linha px-1.5 py-0.5 font-rotulo text-[11px] text-zinc-400">.xlsx</span>
                 </div>
                 <h3 className="mt-2 flex items-center gap-2 font-display text-sm font-bold text-zinc-100">
                   <FileSpreadsheet size={15} className="shrink-0 text-acento-texto" aria-hidden />
@@ -145,7 +145,7 @@ export function AoFechar({ tarifa, planilha, onEscolherPlanilha, onGerarNT, gera
                 </p>
               </div>
               <div className="mt-4 border-t border-linha pt-3">
-                <Link to="/excel-final" className={classesDoBotao("ghost", "sm", "w-full justify-center rounded-none!")}>
+                <Link to="/excel-final" className={classesDoBotao("ghost", "sm", "w-full justify-center")}>
                   Excel Final
                 </Link>
               </div>

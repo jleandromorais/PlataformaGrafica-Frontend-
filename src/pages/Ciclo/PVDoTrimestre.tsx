@@ -22,7 +22,7 @@ import { linkDoCiclo } from "../../utils/periodoNaUrl";
 import { faixaDosMeses } from "../../utils/rotulos";
 import type { PVTrimestre } from "../../types";
 
-const PANEL = "border border-linha bg-panel";
+const PANEL = "rounded-xl border border-linha bg-panel";
 const tarifa = (v: number) => num(v, 4);
 
 export function PVDoTrimestre({ pv, meses, mesesPR, carregando, onGravado }: {
@@ -108,10 +108,10 @@ export function PVDoTrimestre({ pv, meses, mesesPR, carregando, onGravado }: {
           <p className={`mt-3 font-rotulo text-xs ${substitui ? "text-amber-300" : "text-rotulo"}`}>PV {gravadoTxt}.</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button variant={gravado !== null && !substitui ? "ghost" : "solid"} className="rounded-none!" ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
+            <Button variant={gravado !== null && !substitui ? "ghost" : "solid"} ref={botaoGravar} icon={<Save size={15} aria-hidden />} loading={gravando} disabled={!podeGravar} onClick={pedirGravacao}>
               {gravando ? "Gravando…" : gravado !== null && !substitui ? `Regravar o ${rotulo}` : `Gravar o ${rotulo}`}
             </Button>
-            <Link to={linkDoCiclo("/pv", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md", "rounded-none!")}>
+            <Link to={linkDoCiclo("/pv", meses[0], { chave: "trimestre", valor: mesesPR[0] })} className={classesDoBotao("ghost", "md")}>
               Ver a prova real e o histórico do PV
             </Link>
           </div>

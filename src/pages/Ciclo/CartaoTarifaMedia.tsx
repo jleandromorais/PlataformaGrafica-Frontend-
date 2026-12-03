@@ -22,14 +22,14 @@ export function TarifaMediaDoCiclo({ trimestre, versao, link, semLink = false }:
     return () => { vigente = false; };
   }, [trimestre, id]);
 
-  const fechar = semLink ? null : <Link to={link} className={classesDoBotao("primary", "sm", "rounded-none!")}>Fechar no PMPV</Link>;
+  const fechar = semLink ? null : <Link to={link} className={classesDoBotao("primary", "sm")}>Fechar no PMPV</Link>;
 
   if (carregando) {
     return (
       <div role="status" className="space-y-2">
         <span className="sr-only">Consultando a tarifa média…</span>
-        <Skeleton className="h-4 w-4/5 rounded-none!" />
-        <Skeleton className="h-4 w-3/5 rounded-none!" />
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="h-4 w-3/5" />
         {fechar}
       </div>
     );
@@ -51,7 +51,7 @@ export function TarifaMediaDoCiclo({ trimestre, versao, link, semLink = false }:
       )}
       <ul className="space-y-1.5">
         {d.linhas.map((l) => (
-          <li key={l.ano} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border border-linha bg-white/[0.02] px-3 py-2">
+          <li key={l.ano} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-lg border border-linha bg-white/[0.02] px-3 py-2">
             <span className="min-w-0 text-sm text-zinc-300">{l.origem}</span>
             {l.tarifa
               ? <span className="font-rotulo text-xs tabular-nums text-rotulo">Tarifa média <b className="font-display text-base font-extrabold text-white">{l.tarifa}</b></span>
