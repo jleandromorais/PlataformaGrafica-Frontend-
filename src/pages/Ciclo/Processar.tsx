@@ -7,7 +7,7 @@ import { Label, ProgressBar } from "@heroui/react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowUpRight, CheckCircle2, CircleDashed, Loader2, XCircle } from "lucide-react";
 import {
-  calcularCGFRs, getPMPVMensal, processarCGF, processarConcilia, processarRET,
+  calcularCGFRs, getPMPVMensal, getProvaRealRP, processarCGF, processarConcilia, processarRET,
   previaCascata, salvarAuditoria, salvarCGF, salvarConcilia, salvarRET,
 } from "../../api";
 import { usePreviaCascata } from "../../components/ui/usePreviaCascata";
@@ -24,6 +24,7 @@ import { AFETADOS_DOS_MODULOS, textoDepoisDeGravar } from "../../utils/confirmar
 import { Alert } from "../../components/ui/Alert";
 import { mensagemDeErro, vazioSe404 } from "../../api/client";
 import { brl, num } from "../../utils/format";
+import { explicarDiferencaDoRP, frasesDaDiferenca } from "../../utils/notaDaDiferenca";
 import { COLUNAS_PADRAO_CGF } from "../../utils/cgfColunas";
 import { linkDoCiclo } from "../../utils/periodoNaUrl";
 import { esquecer, guardar } from "../../utils/lembrar";
@@ -69,6 +70,7 @@ interface Celula {
   digitadas?: { qtd: number; cgr: number }; // Auditoria: notas incluídas à mão no mês (não vêm na pasta)
   manterDigitadas?: boolean;  // escolha do analista: elas entram no CGR ao gravar? (ausente = sim)
   errosBack?: string[];       // frases de erro que o back devolveu (campo `erros`), já com etapa, mês e valores
+  notasDaDiferenca?: string[]; // RP: quais notas explicam o processado ≠ gravado (ex.: a mesma nota em duas pastas)
 }
 
 type Fase = "previa" | "processando" | "revisao" | "gravando" | "fim";
@@ -107,6 +109,7 @@ function motivosDeDivergencia(c: Celula): string[] {
   const m: string[] = [];
   const v = textoValorDivergente(c);
   if (v) m.push(v);
+  if (c.notasDaDiferenca?.length) m.push(`a diferença vem de: ${c.notasDaDiferenca.join("; ")}`);
   if (c.diferencas) m.push("há notas ou empresas diferentes do gravado (veja “Onde está” na tabela)");
   if (c.avisos.length) m.push(c.avisos.length === 1 ? "1 aviso do processamento" : `${c.avisos.length} avisos do processamento`);
   return m;
@@ -114,6 +117,19 @@ function motivosDeDivergencia(c: Celula): string[] {
 
 /** Tira frases repetidas (o mesmo erro pode vir em mais de uma resposta). */
 const unicos = (l: string[]) => [...new Set(l)];
+
+/** RP lido ≠ RP gravado: diz QUAL nota explica a diferença (a mesma nota em duas pastas, uma nota nova, um valor
+ * que mudou). Sem RP gravado, ou se a conta das notas gravadas não puder ser aberta, não diz nada. */
+async function notasDaDiferencaDoRP(c: Celula, r: ConciliaResultado): Promise<string[]> {
+  if (c.gravado === null || Math.abs(r.totais.rp - c.gravado) <= 1) return [];
+  try {
+    const prova = await getProvaRealRP(c.periodo);
+    if (!prova.tem_itens) return [];
+    return frasesDaDiferenca(explicarDiferencaDoRP(r.itens, prova.itens, r.totais.rp - c.gravado, prova.taxa), brl);
+  } catch {
+    return []; // é só uma pista a mais: sem ela, o aviso de divergência continua valendo
+  }
+}
 
 const chaveDe = (c: Celula) => `${c.etapa}|${c.periodo}`;
 const rotuloDe = (c: Celula) => `${NOMES_ETAPA[c.etapa].split(" (")[0]} · ${c.periodo}`;
@@ -279,6 +295,7 @@ export function ProcessarTrimestre({
       const infoRet = noRet ? ` · ${noRet} despesa(s) já no RET, fora do RP` : "";
       return {
         estado: "processada", concilia: r, valor: r.totais.rp, avisos, escolhida: c.escolhida && !naoLidos,
+        notasDaDiferenca: await notasDaDiferencaDoRP(c, r),
         detalhe: `${r.itens.length} PDF(s) · receitas ${brl(r.totais.total_receitas)} · despesas ${brl(r.totais.total_despesas)}${infoRet}`,
       };
     }
