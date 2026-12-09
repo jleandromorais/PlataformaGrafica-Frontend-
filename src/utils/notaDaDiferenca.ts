@@ -14,7 +14,8 @@ export type CausaDaDiferenca = {
 export type DiferencaDoRP = { causas: CausaDaDiferenca[]; explica: boolean; sobra: number };
 
 const TOLERANCIA = 0.05;
-const nomeCurto = (arquivo: string) => arquivo.split(/[\/]/).pop()!.toLowerCase();
+const nomeDoArquivo = (caminho: string) => caminho.split(/[\\/]/).pop()!;
+const nomeCurto = (arquivo: string) => nomeDoArquivo(arquivo).toLowerCase();
 const arredonda = (v: number) => Math.round(v * 100) / 100;
 
 function pesoLido(i: ConciliaItem, taxa: number): number {
@@ -36,7 +37,7 @@ export function explicarDiferencaDoRP(lidas: ConciliaItem[], gravadas: ProvaReal
     const g = gravadasPorNome.get(chave);
     const lido = pesoLido(i, taxa);
     if (!g) {
-      if (arredonda(lido) !== 0) causas.push({ nome: i.arquivo.split(/[\/]/).pop()!, tipo: "so_lida", efeito: arredonda(lido) });
+      if (arredonda(lido) !== 0) causas.push({ nome: nomeDoArquivo(i.arquivo), tipo: "so_lida", efeito: arredonda(lido) });
       continue;
     }
     vistas.add(chave);

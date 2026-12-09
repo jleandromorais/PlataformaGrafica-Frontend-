@@ -40,6 +40,14 @@ describe("explicarDiferencaDoRP", () => {
   });
 });
 
+describe("caminhos do Windows", () => {
+  it("reconhece a mesma nota pelo nome mesmo com pasta diferente e barra invertida", () => {
+    const lidas = [lida("C:\\notas\\fev\\A.pdf", "Despesa", 100)];
+    const d = explicarDiferencaDoRP(lidas, [gravada("A.pdf", "despesa", 100)], 0);
+    expect(d.causas).toEqual([]);
+  });
+});
+
 describe("frasesDaDiferenca", () => {
   const brl = (v: number) => `R$ ${v}`;
   it("lista as notas que mais pesam e avisa do que sobra", () => {
