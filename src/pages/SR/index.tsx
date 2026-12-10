@@ -24,8 +24,9 @@ import { rolarAteCardSeEscondido } from "../../utils/rolagem";
 import { dataHora } from "../../utils/format";
 import { KpisSR } from "./KpisSR";
 import { ProvaRealSR } from "./ProvaRealSR";
-import { PRManualDoMes } from "./PRManualDoMes";
-import { chaveDoPRDoMes, mesesDaChave, primeiroMesDaChave } from "../../utils/prManual";
+import { PRManualDoMes, type PRDoMes } from "./PRManualDoMes";
+import { avisosDePR, BOTAO_DIGITAR_PR, idDoCampoPR, chaveDoPRDoMes, mesesDaChave } from "../../utils/prManual";
+import { AtalhoDoPR } from "./AtalhoDoPR";
 import { rotuloDoTrimestre, trimestreDoFormulario } from "./estadoProva";
 
 const PANEL = "rounded-xl border border-linha bg-panel";
@@ -63,27 +64,27 @@ function trimestrePMPV(mes: string): string {
   return `${MESES[inicio]}/${anoIni} – ${MESES[fim]}/${fim < inicio ? anoIni + 1 : anoIni}`;
 }
 
-/** PR manual já gravado: por quê, quem e quando (para a célula mostrar). */
-type InfoPR = { pr_motivo?: string; pr_usuario?: string; pr_data?: string };
-
 interface Carregado {
   linhas: SRLinhaCalculada[];
   origemPR: Record<string, SROrigemPR>;
-  infoPR: Record<string, InfoPR>;
+  /** O PR em vigor de cada mês hoje (mesmo quando a tabela mostra o SR gravado, feito com o PR da época). */
+  vigente: Record<string, PRDoMes>;
   fonte: "salvo" | "banco";
 }
+
+const porMes = (dados: (PRDoMes & { mes: string })[]) => Object.fromEntries(dados.map((d) => [d.mes, d]));
 
 /** Abre o SR já salvo do trimestre; sem ele (ou com `doBanco`), traz VP/VF/PR do banco. */
 async function buscarTrimestre(labels: string[], doBanco = false): Promise<Carregado> {
   const salvo = doBanco ? [] : await buscarTrimestreSR(`${labels[0]}_${labels[2]}`).catch(() => []);
   if (salvo.length) {
     const linhas = labels.map((mes, i) => ({ ...linhaVazia(mes), ...(salvo[i] as Partial<SRLinhaCalculada>), mes }));
-    // Os números são os do SR salvo; do banco vem só a marca do PR manual (selo e "Voltar ao automático").
-    const manuais = (await carregarTrimestreSR(0, labels).catch(() => [])).filter((d) => d.pr_origem === "manual");
+    // Os números são os do SR salvo; do banco vêm o PR em vigor hoje e a marca do PR manual.
+    const hoje = await carregarTrimestreSR(0, labels).catch(() => []);
     return {
       linhas: calcularLocal(linhas),
-      origemPR: Object.fromEntries(manuais.map((d) => [d.mes, d.pr_origem])),
-      infoPR: Object.fromEntries(manuais.map((d) => [d.mes, { pr_motivo: d.pr_motivo, pr_usuario: d.pr_usuario, pr_data: d.pr_data }])),
+      origemPR: Object.fromEntries(hoje.filter((d) => d.pr_origem === "manual").map((d) => [d.mes, d.pr_origem])),
+      vigente: porMes(hoje),
       fonte: "salvo",
     };
   }
@@ -91,7 +92,7 @@ async function buscarTrimestre(labels: string[], doBanco = false): Promise<Carre
   return {
     linhas: calcularLocal(labels.map((mes, i) => ({ ...linhaVazia(mes), ...(dados[i] ?? {}), mes }))),
     origemPR: Object.fromEntries(dados.map((d) => [d.mes, d.pr_origem])),
-    infoPR: Object.fromEntries(dados.map((d) => [d.mes, { pr_motivo: d.pr_motivo, pr_usuario: d.pr_usuario, pr_data: d.pr_data }])),
+    vigente: porMes(dados),
     fonte: "banco",
   };
 }
@@ -164,7 +165,8 @@ export default function SRPage() {
 
   const [linhasBase, setLinhas] = useState<SRLinhaCalculada[]>(() => labels.map(linhaVazia));
   const [origemBase, setOrigemPR] = useState<Record<string, SROrigemPR>>({});
-  const [infoPR, setInfoPR] = useState<Record<string, InfoPR>>({});
+  const [vigente, setVigente] = useState<Record<string, PRDoMes>>({});
+  const [prAberto, setPrAberto] = useState<string | null>(null); // chave do PR com o campo de digitar aberto
   // PR que o analista está digitando, por trimestre da tarifa (chave "Fev - Abr/2026"): só prévia, nada é gravado.
   const [digitados, setDigitados] = useState<Record<string, number>>({});
   const aoDigitarPR = useCallback((chave: string, valor: number | null) => {
@@ -174,22 +176,24 @@ export default function SRPage() {
       return resto;
     });
   }, []);
-  // O PR digitado entra na conta do mês SEM PR salvo, na hora: (VP − VF) × PR × (1 + SELIC) + SR anterior.
+  // O PR digitado entra na conta dos meses da chave, na hora: (VP − VF) × PR × (1 + SELIC) + SR anterior.
   const usaDigitado = (mes: string) => {
     const chave = chaveDoPRDoMes(mes);
-    return chave !== null && digitados[chave] !== undefined && (origemBase[mes] === "estimado" || origemBase[mes] === "ausente");
+    return chave !== null && digitados[chave] !== undefined;
   };
   const linhas = useMemo(
     () => calcularLocal(linhasBase.map((l) => {
       const chave = chaveDoPRDoMes(l.mes);
-      const ativo = chave !== null && digitados[chave] !== undefined && (origemBase[l.mes] === "estimado" || origemBase[l.mes] === "ausente");
-      return ativo ? { ...l, pr: digitados[chave!] } : l;
+      return chave !== null && digitados[chave] !== undefined ? { ...l, pr: digitados[chave] } : l;
     })),
-    [linhasBase, digitados, origemBase],
+    [linhasBase, digitados],
   );
-  const origemPR: Record<string, SROrigemPR> = Object.fromEntries(
-    Object.entries(origemBase).map(([mes, o]) => [mes, usaDigitado(mes) ? "digitado" : o]),
-  );
+  const origemPR: Record<string, SROrigemPR> = {
+    ...origemBase,
+    ...Object.fromEntries(labels.filter(usaDigitado).map((mes) => [mes, "digitado" as const])),
+  };
+  const totalSemDigitado = calcularLocal(linhasBase).reduce((s, l) => s + l.sr_selic, 0);
+  const chavesPR = [...new Set(labels.map(chaveDoPRDoMes).filter((c): c is string => c !== null))];
   const [fonte, setFonte] = useState<"salvo" | "banco" | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -202,12 +206,13 @@ export default function SRPage() {
   const aplicar = (r: Carregado) => {
     setLinhas(r.linhas);
     setOrigemPR(r.origemPR);
-    setInfoPR(r.infoPR);
+    setVigente(r.vigente);
     setFonte(r.fonte);
     setCarregando(false);
   };
   const falhar = (e: unknown) => {
     setLinhas(labels.map(linhaVazia));
+    setVigente({});
     setFonte(null);
     setErro(mensagemDeErro(e, "Não foi possível carregar VP/VF/PR do banco para este trimestre."));
     setCarregando(false);
@@ -247,8 +252,26 @@ export default function SRPage() {
     setSelic({ estado: "buscando" });
     setErro(null);
     setDigitados({});
+    setPrAberto(null);
+    setVigente({});
     setAno(novoAno);
     setTri(novoTri);
+  };
+
+  const abrirPR = (chave: string) => {
+    setPrAberto(chave);
+    // Dá tempo de o campo aparecer antes de rolar até ele.
+    window.setTimeout(() => document.getElementById(idDoCampoPR(chave))?.focus(), 50);
+  };
+
+  /** Depois de digitar (ou apagar) um PR: relê o banco sem desmontar os quadros do PR (a linha "aprovar no Painel"
+   * fica na tela) e sem esconder o SR gravado, que continua com o PR da época até ser recalculado. */
+  const depoisDoPR = () => {
+    setDigitados({});
+    setCarregando(true);
+    setErro(null);
+    carregar();
+    carregarHistorico();
   };
 
   const recarregarDoBanco = () => {
@@ -260,9 +283,9 @@ export default function SRPage() {
   };
 
   const semVP = linhas.filter((l) => !l.vp);
-  const prEstimado = linhas.filter((l) => origemPR[l.mes] === "estimado");
+  const faltaPR = avisosDePR(linhas.map((l) => ({ mes: l.mes, pr_origem: origemPR[l.mes] })));
   const prDigitado = linhas.filter((l) => origemPR[l.mes] === "digitado");
-  const semPR = linhas.filter((l) => l.vp && !l.pr);
+  const semPR = linhas.filter((l) => l.vp && !l.pr && !origemPR[l.mes]); // os com origem já estão em `faltaPR`
   // SR anterior igual ao SR do próprio mês = conta o mês duas vezes (erro comum
   // ao copiar a linha "Saldo Remanescente (SELIC)" da planilha para cá).
   const srDuplicado = linhas.filter((l) => {
@@ -273,7 +296,7 @@ export default function SRPage() {
   const selicDiferente = linhas.filter(
     (l) => l.selic_mensal && selicBC[l.mes] !== undefined && Math.abs(l.selic_mensal - selicBC[l.mes]) > 5e-7,
   );
-  const pendencias = semVP.length + prEstimado.length + prDigitado.length + semPR.length + srDuplicado.length + selicDiferente.length;
+  const pendencias = semVP.length + faltaPR.length + prDigitado.length + semPR.length + srDuplicado.length + selicDiferente.length;
   return (
     <div className="px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
       <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
@@ -316,13 +339,36 @@ export default function SRPage() {
           </div>
         </section>
 
+        <section aria-labelledby="pr-do-sr-titulo" className={`${PANEL} p-5 sm:p-6`}>
+          <h2 id="pr-do-sr-titulo" className="text-base font-semibold text-white">PR usado neste SR — pode digitar à mão</h2>
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Cada mês usa o PR do trimestre da tarifa em que ele está. O PR digitado vale no lugar do calculado.
+          </p>
+          <div className="mt-4 grid gap-3 lg:grid-cols-2">
+            {carregando && !Object.keys(vigente).length ? <Skeleton className="h-32 w-full" /> : chavesPR.map((chave) => {
+              const meses = mesesDaChave(labels, chave);
+              const base = linhasBase.find((b) => b.mes === meses[0]);
+              return (
+                <PRManualDoMes key={chave} chave={chave} meses={meses} vigente={vigente[meses[0]]}
+                  prNoSR={fonte === "salvo" ? base?.pr ?? null : null}
+                  previaDoSR={{ antes: totalSemDigitado, depois: total }}
+                  aberto={prAberto === chave} aoAbrir={(a) => setPrAberto(a ? chave : null)}
+                  aoDigitar={aoDigitarPR} aoGravado={depoisDoPR} />
+              );
+            })}
+          </div>
+        </section>
+
         {pendencias > 0 && (
           <Alert variant="warning" titulo="Pontos a conferir antes de gravar o SR no Painel:" itens={[
             ...semVP.map((l) => (
               <><b>{l.mes}</b> sem VP: salve o PMPV de <b>{trimestrePMPV(l.mes)}</b> na tela PMPV.</>
             )),
-            ...prEstimado.map((l) => (
-              <><b>{l.mes}</b>: PR <b>estimado</b> por (SCG + SR) ÷ VP, porque não há PR salvo. Se você já tem o valor oficial, use “Informar PR” na tabela; senão, rode a tela PR antes de gravar.</>
+            ...faltaPR.map((a) => (
+              <>
+                {a.texto}{" "}
+                <Button variant="warning" size="sm" onClick={() => abrirPR(a.chave)} className="mt-1">{BOTAO_DIGITAR_PR}</Button>
+              </>
             )),
             ...prDigitado.map((l) => (
               <><b>{l.mes}</b>: PR <b>digitado</b> ({num(l.pr, 4)}), ainda não gravado. A prévia usa esse valor; grave o PR (com motivo) para o SR poder ser gravado no Painel.</>
@@ -376,8 +422,6 @@ export default function SRPage() {
                 {carregando && <LinhasEsqueleto colunas={8} linhas={linhas.length} altura="h-8" texto="Carregando o trimestre…" />}
                 {!carregando && linhas.map((l) => {
                   const estimado = origemPR[l.mes] === "estimado";
-                  const chavePR = chaveDoPRDoMes(l.mes);
-                  const base = linhasBase.find((b) => b.mes === l.mes);
                   return (
                     <tr key={l.mes}>
                       <td className="px-4 py-2.5 font-semibold text-zinc-100">
@@ -393,15 +437,9 @@ export default function SRPage() {
                         <span className={estimado || !l.pr ? "text-amber-300" : ""}>{l.pr ? num(l.pr, 4) : "—"}</span>
                         {estimado && <span className="mt-0.5 block text-right text-[0.7rem] text-amber-300">estimado</span>}
                         {origemPR[l.mes] === "digitado" && <span className="mt-0.5 block text-right text-[0.7rem] text-sky-300">manual (digitado, não gravado)</span>}
-                        {/* Meses da mesma chave (ex.: Mai e Jun) dividem um PR: o campo fica só no 1º, os outros levam o selo. */}
-                        {chavePR && origemBase[l.mes] === "manual" && !primeiroMesDaChave(labels, l.mes) && (
-                          <span className="mt-0.5 block text-right text-[0.7rem] text-sky-300">PR manual</span>
-                        )}
-                        {chavePR && origemBase[l.mes] && primeiroMesDaChave(labels, l.mes) && (
-                          <PRManualDoMes chave={chavePR} meses={mesesDaChave(labels, chavePR)} estimadoOriginal={base?.pr ?? 0}
-                            linha={{ pr: l.pr, pr_origem: origemBase[l.mes], ...infoPR[l.mes] }}
-                            aoDigitar={aoDigitarPR} aoGravado={recarregarDoBanco} />
-                        )}
+                        {origemPR[l.mes] === "manual" && <span className="mt-0.5 block text-right text-[0.7rem] text-sky-300">PR manual</span>}
+                        {/* Meses da mesma chave dividem um PR: o botão (leva ao campo lá em cima) fica no 1º. */}
+                        <AtalhoDoPR meses={labels} mes={l.mes} origem={origemPR[l.mes]} onAbrir={abrirPR} />
                       </td>
                       <td className="px-2 py-2.5 text-right tabular-nums text-zinc-200">
                         <span className={selicDiferente.includes(l) ? "text-amber-300" : ""}>{l.selic_mensal ? num(l.selic_mensal, 6) : "—"}</span>

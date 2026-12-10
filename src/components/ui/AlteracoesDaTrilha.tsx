@@ -20,7 +20,7 @@ const nomeDoCampo = (c: string) => NOMES_DE_CAMPO[c] ?? c.replace(/_/g, " ");
 const valorEmTexto = (v: number | null) => (v === null ? "vazio" : v.toLocaleString("pt-BR", { maximumFractionDigits: 4 }));
 
 /** "salvar" / "cascata" / "apagar" em palavras de gente. */
-const ORIGENS: Record<string, string> = { salvar: "Salvo na tela", cascata: "Cascata aprovada", apagar: "Apagado" };
+const ORIGENS: Record<string, string> = { salvar: "Salvo na tela", cascata: "Cascata aprovada", apagar: "Apagado", manual: "Digitado à mão", substitui_manual: "Calculado no lugar do digitado" };
 
 export function AlteracoesDaTrilha({ periodos, rotulo, tabela, versao, className = "" }: {
   /** Chaves em que o valor aberto pode estar guardado: um mês ("Set/2026") ou a chave do trimestre da tarifa

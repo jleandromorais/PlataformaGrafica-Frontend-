@@ -1,7 +1,9 @@
 /** PR digitado à mão (POST /pr/manual): regras puras da célula "PR (R$/m³)" do SR. Quem soma, arredonda e grava
  * é o back; aqui só se lê o que o analista digitou, se escolhe a chave do trimestre da tarifa e se escreve o texto. */
 import { brl } from "./format";
-import { lerPeriodo, MESES_ABREV } from "./periodos";
+import { faixaDosMeses } from "./rotulos";
+import { deslocaPeriodo, lerPeriodo, MESES_ABREV } from "./periodos";
+import type { SROrigemPR } from "../types";
 
 /** Mínimo de letras do motivo (a mesma regra do back). */
 export const MOTIVO_MINIMO = 5;
@@ -55,3 +57,76 @@ export const primeiroMesDaChave = (meses: string[], mes: string) => {
   const chave = chaveDoPRDoMes(mes);
   return chave !== null && mesesDaChave(meses, chave)[0] === mes;
 };
+
+/** Os 3 meses em que o PR da chave vale (a chave leva o ano do último mês): "Nov - Jan/2027" → Nov/2026 … Jan/2027. */
+export function mesesDaTarifa(chave: string): string[] {
+  const m = /^[A-Z][a-z]{2} - ([A-Z][a-z]{2})\/(\d{4})$/.exec(chave);
+  return m ? [-2, -1, 0].map((n) => deslocaPeriodo(`${m[1]}/${m[2]}`, n)) : [];
+}
+
+/** O que o PR em vigor é, em duas ou três palavras. */
+export function seloDoPR(origem: SROrigemPR): string {
+  return { manual: "manual", salvo: "calculado e gravado", estimado: "estimado, não gravado", digitado: "digitado, não gravado", ausente: "sem PR" }[origem];
+}
+
+/** A frase que põe o PR em vigor ao lado do que o sistema calcula hoje (`apuracao` vem de POST /pr/apurar). */
+export function comparacaoComCalculado(origem: SROrigemPR | undefined, pr: number, apuracao: { pr: number; pendencias: string[] }): string {
+  if (apuracao.pendencias.length) return `O sistema ainda não consegue calcular este PR: ${apuracao.pendencias[0]}`;
+  const calculado = `O sistema calcula hoje ${brl(apuracao.pr, 4)}`;
+  if (origem !== "manual" && origem !== "salvo") return `${calculado} (ainda não gravado).`;
+  const diferenca = Math.round((pr - apuracao.pr) * 1e4) / 1e4;
+  if (diferenca === 0) return `${calculado}, igual ao em vigor.`;
+  return `${calculado}; o em vigor difere em ${brl(diferenca, 4)}.`;
+}
+
+/** O que acontece ao apagar o PR digitado (o DELETE /pr/manual apaga; não restaura o calculado de antes). */
+export const AVISO_VOLTAR =
+  "O PR digitado é apagado. O PR calculado que existia antes não volta sozinho: o trimestre fica sem PR gravado até você aprovar o calculado no Painel do Ciclo. O PV gravado não muda até lá.";
+
+/** Os PRs que um SR usa: um por trimestre da tarifa, com os meses do SR que o usam e a linha do 1º deles. */
+export function chavesDePRDoSR<L extends { mes: string }>(linhas: L[]): { chave: string; meses: string[]; linha: L }[] {
+  const meses = linhas.map((l) => l.mes);
+  return linhas.filter((l) => primeiroMesDaChave(meses, l.mes))
+    .map((linha) => { const chave = chaveDoPRDoMes(linha.mes)!; return { chave, meses: mesesDaChave(meses, chave), linha }; });
+}
+
+/** Chaves que impedem gravar o SR por falta de PR (só estimativa ou nenhum). */
+export function chavesSemPR(linhas: { mes: string; pr_origem: SROrigemPR }[]): string[] {
+  return chavesDePRDoSR(linhas).filter(({ linha }) => linha.pr_origem === "estimado" || linha.pr_origem === "ausente").map((c) => c.chave);
+}
+
+export const BOTAO_DIGITAR_PR = "Digitar PR manualmente";
+
+/** Id do campo de digitar de cada chave, para os botões de fora levarem até ele. */
+export const idDoCampoPR = (chave: string) => `pr-manual-${chave.replace(/\W+/g, "-")}`;
+
+/** Mês que não é o 1º da sua chave: diz de onde vem o PR dele ("usa o PR informado em Nov (Nov/2025 a Jan/2026)"). */
+export function textoDoMesQueDivide(meses: string[], mes: string, origem: SROrigemPR | undefined): string | null {
+  const chave = chaveDoPRDoMes(mes);
+  if (!chave || primeiroMesDaChave(meses, mes)) return null;
+  const primeiro = mesesDaChave(meses, chave)[0].split("/")[0];
+  const qual = origem === "manual" ? "o PR informado em" : origem === "digitado" ? "o PR digitado em" : "o mesmo PR de";
+  return `usa ${qual} ${primeiro} (${faixaDosMeses(mesesDaTarifa(chave))})`;
+}
+
+/** Um aviso por PR a informar (e não um por mês): os meses sem PR salvo, juntados pela chave da tarifa. */
+export function avisosDePR(linhas: { mes: string; pr_origem: SROrigemPR | undefined }[]): { chave: string; texto: string }[] {
+  const meses = linhas.map((l) => l.mes);
+  const faltam = linhas.filter((l) => l.pr_origem === "estimado" || l.pr_origem === "ausente");
+  const chaves = [...new Set(faltam.map((l) => chaveDoPRDoMes(l.mes)).filter((c): c is string => c !== null))];
+  return chaves.map((chave) => {
+    const usam = mesesDaChave(meses, chave);
+    const estimado = faltam.some((l) => usam.includes(l.mes) && l.pr_origem === "estimado");
+    return {
+      chave,
+      texto: `PR de ${faixaDosMeses(mesesDaTarifa(chave))}, usado em ${usam.join(" e ")}: `
+        + `${estimado ? "só há uma estimativa (não há PR salvo)" : "não há PR salvo"}. Digite o PR manualmente ou rode a tela PR.`,
+    };
+  });
+}
+
+/** Os bloqueios do back sem os de PR (um por mês), que a tela troca pelos avisos juntados por chave. */
+export function bloqueiosForaDoPR(bloqueios: string[], linhas: { alertas: { codigo: string; mensagem: string }[] }[]): string[] {
+  const dePR = new Set(linhas.flatMap((l) => l.alertas.filter((a) => a.codigo === "pr_estimado" || a.codigo === "pr_ausente").map((a) => a.mensagem)));
+  return bloqueios.filter((b) => !dePR.has(b));
+}

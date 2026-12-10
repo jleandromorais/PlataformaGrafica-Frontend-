@@ -7,7 +7,7 @@
  * aqui só se mostra, se compara com o gravado e se grava pelo mesmo caminho da tela /sr. */
 import { usePreviaCascata } from "../../components/ui/usePreviaCascata";
 import { useRef, useState } from "react";
-import { Calculator, Save } from "lucide-react";
+import { Calculator, PencilLine, Save } from "lucide-react";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { EsqueletoBlocos } from "../../components/ui/EsqueletoBlocos";
@@ -24,6 +24,9 @@ import {
 } from "../../utils/propostaSR";
 import type { SRProposta, SRPropostaLinha, SituacaoCiclo } from "../../types";
 import { avisoSelicAberta } from "./proximoPasso";
+import { PRManualDoMes } from "../SR/PRManualDoMes";
+import { avisosDePR, BOTAO_DIGITAR_PR, bloqueiosForaDoPR, chavesDePRDoSR, idDoCampoPR } from "../../utils/prManual";
+import { AtalhoDoPR } from "../SR/AtalhoDoPR";
 
 const PANEL = "rounded-xl border border-linha bg-panel";
 const tarifa = (v: number) => brl(v, 4);
@@ -47,6 +50,12 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
   const [avisoPR, setAvisoPR] = useState<string | null>(null);
   const ultimaBusca = useRef(0);
   const botaoGravar = useRef<HTMLButtonElement>(null);
+  const [prAberto, setPrAberto] = useState<string | null>(null); // chave do PR com o campo de digitar aberto
+  const abrirPR = (chave: string) => {
+    setPrAberto(chave);
+    // Dá tempo de o campo aparecer antes de ir até ele.
+    window.setTimeout(() => document.getElementById(idDoCampoPR(chave))?.focus(), 50);
+  };
 
   /** Pede a proposta ao backend. `manterMensagens`: depois de gravar, a frase de sucesso fica na tela. */
   const calcular = async (manterMensagens = false) => {
@@ -57,6 +66,7 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
     try {
       const p = await propostaSRTrimestre(meses);
       if (busca === ultimaBusca.current) setProposta(p);
+      return p;
     } catch (e) {
       if (busca === ultimaBusca.current) setErro(mensagemDeErro(e, `Não foi possível calcular o SR de ${faixa}.`));
     } finally {
@@ -89,6 +99,19 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
     }
   };
 
+  /** Depois de digitar (ou apagar) um PR: refaz a proposta, que é o que libera o "Gravar". */
+  const depoisDoPR = () => {
+    setSucesso(null);
+    onGravado();
+    void calcular(true);
+  };
+
+  const faltaPR = proposta ? avisosDePR(proposta.linhas) : [];
+  /** Antes de calcular, o botão calcula e já abre o campo do 1º PR que falta. */
+  const calcularEDigitar = async () => {
+    const p = await calcular();
+    if (p) abrirPR(avisosDePR(p.linhas)[0]?.chave ?? chavesDePRDoSR(p.linhas)[0].chave);
+  };
   const divergentes = proposta ? mesesDivergentes(proposta) : [];
   const motivosPorMes = proposta ? proposta.linhas.filter((l) => motivosDoMes(l).length > 0) : [];
 
@@ -106,10 +129,15 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
         </Alert>
       )}
 
-      <div className="mt-4">
-        <Button variant="primary" icon={<Calculator size={15} />} loading={carregando} onClick={() => calcular()}>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="primary" icon={<Calculator size={15} />} loading={carregando} onClick={() => void calcular()}>
           {proposta ? `Calcular de novo o SR de ${faixa}` : `Calcular SR de ${faixa}`}
         </Button>
+        {!proposta && (
+          <Button variant="ghost" icon={<PencilLine size={15} />} disabled={carregando} onClick={() => void calcularEDigitar()}>
+            {BOTAO_DIGITAR_PR}
+          </Button>
+        )}
       </div>
 
       {erro && <Alert variant="error" className="mt-4 whitespace-pre-line">{erro}</Alert>}
@@ -140,7 +168,9 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.05]">
-                {proposta.linhas.map((l) => <LinhaDoMes key={l.mes} l={l} />)}
+                {proposta.linhas.map((l) => (
+                  <LinhaDoMes key={l.mes} l={l} meses={proposta.labels_meses} onAbrirPR={abrirPR} />
+                ))}
               </tbody>
               <tfoot>
                 <tr className="border-t border-white/[0.12] font-semibold">
@@ -176,8 +206,29 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
           )}
 
           {proposta.bloqueios.length > 0 && (
-            <Alert variant="error" className="mt-4" titulo="Não dá para gravar ainda:" itens={proposta.bloqueios} />
+            <Alert variant="error" className="mt-4" titulo="Não dá para gravar ainda:"
+              itens={[
+                ...faltaPR.map((a) => (
+                  <>
+                    {a.texto}{" "}
+                    <Button variant="solid" size="sm" icon={<PencilLine size={13} />} onClick={() => abrirPR(a.chave)} className="mt-1">
+                      {BOTAO_DIGITAR_PR}
+                    </Button>
+                  </>
+                )),
+                ...bloqueiosForaDoPR(proposta.bloqueios, proposta.linhas),
+              ]} />
           )}
+
+          <div className="mt-4">
+            <h3 className="text-sm font-semibold text-white">PR usado neste SR — pode digitar à mão</h3>
+            <div className="mt-2 grid gap-3 lg:grid-cols-2">
+              {chavesDePRDoSR(proposta.linhas).map(({ chave, meses: usam, linha }) => (
+                <PRManualDoMes key={chave} chave={chave} meses={usam} vigente={linha} prNoSR={linha.gravado?.pr ?? null}
+                  aberto={prAberto === chave} aoAbrir={(a) => setPrAberto(a ? chave : null)} aoGravado={depoisDoPR} />
+              ))}
+            </div>
+          </div>
 
           {/* Antes de gravar: divergência é dita com todas as letras, e quem decide é o analista. */}
           {!proposta.bloqueios.length && divergentes.length > 0 ? (
@@ -207,7 +258,7 @@ export function SRDoTrimestre({ meses, selic, onGravado }: {
 }
 
 /** Uma linha do mês; abaixo dela, em âmbar, o gravado nas colunas que diferem e os alertas do mês. */
-function LinhaDoMes({ l }: { l: SRPropostaLinha }) {
+function LinhaDoMes({ l, meses, onAbrirPR }: { l: SRPropostaLinha; meses: string[]; onAbrirPR: (chave: string) => void }) {
   const dif = new Set<string>(camposDiferentes(l));
   const g = l.gravado;
   const origemPR = rotuloDoPR(l.pr_chave);
@@ -225,10 +276,11 @@ function LinhaDoMes({ l }: { l: SRPropostaLinha }) {
         {tarifa(l.pr)}
         {g && gravado("pr", tarifa(g.pr))}
         {(origemPR || l.pr_origem !== "salvo") && (
-          <span className={`block text-xs font-normal ${l.pr_origem === "salvo" ? "text-zinc-500" : "text-amber-300"}`}>
-            {l.pr_origem === "ausente" ? "PR ausente" : `${origemPR}${l.pr_origem === "estimado" ? " (estimado)" : ""}`}
+          <span className={`block text-xs font-normal ${l.pr_origem === "salvo" ? "text-zinc-500" : l.pr_origem === "manual" ? "text-sky-300" : "text-amber-300"}`}>
+            {l.pr_origem === "ausente" ? "PR ausente" : l.pr_origem === "manual" ? "PR manual" : `${origemPR}${l.pr_origem === "estimado" ? " (estimado)" : ""}`}
           </span>
         )}
+        <AtalhoDoPR meses={meses} mes={l.mes} origem={l.pr_origem} onAbrir={onAbrirPR} />
       </td>
       <td className="px-2 py-2 text-right text-zinc-200">{num(l.selic_mensal, 4)}%{g && gravado("selic_mensal", `${num(g.selic_mensal, 4)}%`)}</td>
       <td className="px-2 py-2 text-right text-zinc-300">{brl(l.sr_anterior)}{g && gravado("sr_anterior", brl(g.sr_anterior))}</td>
